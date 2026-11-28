@@ -14,9 +14,12 @@ import { getBranchContact, branches as branchDirectory } from "@/lib/branchData"
 import { BRANDS } from "@/lib/brandConfig";
 import BrandLogo from "@/components/BrandLogo";
 import { trackGenerateLead } from "@/lib/ga4-events";
-import { BRANCH_SPS_ID } from "@/lib/spsBranches";
+import { isRepairBookable } from "@/lib/spsBranches";
 
 type BookingType = "test_drive" | "service" | "body_paint" | "insurance_quote";
+
+// Service and body-paint (repair) bookings exclude sales-only branches.
+const isRepairType = (t: BookingType | null | undefined) => t === "service" || t === "body_paint";
 
 const bookingTypes = [
   { id: "test_drive" as BookingType, icon: Calendar, title: "นัดหมายทดลองขับ", desc: "สัมผัสประสบการณ์ขับขี่จริงก่อนตัดสินใจ" },
@@ -32,8 +35,8 @@ const BOOKABLE_BRANCH_NAMES = [
   "มิตซูบิชิ ช.เอราวัณ นครปฐม",
   "GWM ช.เอราวัณ นครปฐม",
   "Kia ช.เอราวัณ นครปฐม",
-  "GEELY ช.เอราวัณ รัชดา",
   "Lepas ช.เอราวัณ นครปฐม",
+  "GEELY ช.เอราวัณ รัชดา",
   "GAC ช.เอราวัณ นครปฐม",
 ];
 
@@ -117,11 +120,11 @@ function BookingForm() {
   const presetBranch = (() => {
     if (branchParam) {
       const hit = branchDirectory.find((b) => b.id === branchParam || b.name === branchParam);
-      return hit && BOOKABLE_BRANCH_NAMES.includes(hit.name) && (typeParam !== "service" || BRANCH_SPS_ID[hit.name]) ? hit.name : "";
+      return hit && BOOKABLE_BRANCH_NAMES.includes(hit.name) && (!isRepairType(typeParam) || isRepairBookable(hit.name)) ? hit.name : "";
     }
     if (brandParam) {
       const names = branches.filter((b) => b.brand?.notionBrand === brandParam).map((b) => b.name);
-      return names.length === 1 && (typeParam !== "service" || BRANCH_SPS_ID[names[0]]) ? names[0] : "";
+      return names.length === 1 && (!isRepairType(typeParam) || isRepairBookable(names[0])) ? names[0] : "";
     }
     return "";
   })();
@@ -193,8 +196,8 @@ function BookingForm() {
   const handleTypeChange = (type: BookingType) => {
     hasUserSelectedType.current = true;
     setSelectedType(type);
-    // Online service booking only exists for SPS-backed branches — drop a branch that can't take it.
-    if (type === "service") setForm(f => (f.branch && !BRANCH_SPS_ID[f.branch] ? { ...f, branch: "" } : f));
+    // Sales-only branches (Geely) take no repair/service bookings — drop one that can't.
+    if (isRepairType(type)) setForm(f => (f.branch && !isRepairBookable(f.branch) ? { ...f, branch: "" } : f));
     const params = new URLSearchParams(searchParams.toString());
     params.set("type", type);
     router.replace(`/booking?${params.toString()}`, { scroll: false });
@@ -279,7 +282,7 @@ function BookingForm() {
       });
       const result = await res.json();
       if (!res.ok) { toast.error(result.error || "ส่งไม่สำเร็จ"); return; }
-      if (selectedType === "service" && result.spsSuccess === false) {
+      if (selectedType === "service" && result.spsSuccess === false && !result.manual) {
         toast.warning("บันทึกข้อมูลแล้ว แต่ระบบ SPS ยังไม่ได้รับข้อมูล ทีมงานจะติดต่อกลับ");
       }
       trackGenerateLead({
@@ -416,7 +419,7 @@ function BookingForm() {
               <div>
                 <Label className="text-gray-600 text-sm">สาขา {selectedType === "service" ? "*" : ""}</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5">
-                  {branches.filter(({ name }) => selectedType !== "service" || BRANCH_SPS_ID[name]).map(({ name, brand }) => {
+                  {branches.filter(({ name }) => !isRepairType(selectedType) || isRepairBookable(name)).map(({ name, brand }) => {
                     const isSelected = form.branch === name;
                     return (
                       <button

@@ -126,7 +126,7 @@ const timeline: TimelineItem[] = [
   {
     year: "2569",
     title: "Lepas",
-    desc: "ขยายสู่ 7 แบรนด์ ภายใต้ บริษัท ช.เอราวัณ เนกซ์ จำกัด — เปิดตัว Lepas แบรนด์พรีเมียมจาก Chery Group ซึ่งเริ่มเปิดขายรถแล้วระหว่างที่โชว์รูมกำลังก่อสร้าง",
+    desc: "ขยายสู่ 7 แบรนด์ ภายใต้ บริษัท ช.เอราวัณ เนกซ์ จำกัด — เปิดตัว Lepas แบรนด์พรีเมียมจาก Chery Group เริ่มจำหน่ายตั้งแต่ 1 สิงหาคม 2569 ที่ ต.ลำพยา",
     milestone: "Lepas Dealer",
     image: BRAND_IMAGES.Lepas,
     imageAlt: "Lepas Leopard Aesthetics",
@@ -298,12 +298,11 @@ const brandCards = [
   { name: "Kia", since: "2568", branches: "1 สาขา", highlight: "Sorento · Carnival · EV5 · EV9", rank: "อันดับ 26", sales: "1,889 คัน", color: "bg-emerald-50 border-emerald-100", dot: "bg-emerald-600", slug: "kia" as const, comingSoon: false },
 ];
 
-// GAC started sales on 14 Nov 2026 (showroom open) but has no 2568 Thai-market registration data. Lepas has launched
-// for sales (L6 is live) but its showroom is still under construction and it has zero 2568
-// Thai-market registration data (it didn't exist that year) — both stay out of the real
+// GAC (sales since 14 Nov 2026) and Lepas (since 1 Aug 2026) have open showrooms, but neither has 2568
+// Thai-market registration data (they didn't exist that year) — both stay out of the real
 // 2568 sales-share strip below and use custom status fields instead of fake market stats.
 const upcomingBrandCards = [
-  { name: "Lepas", since: "2569", branches: "เร็วๆ นี้", highlight: "L4 · L6 · L8", rank: "เปิดขายแล้ว", sales: "โชว์รูมอยู่ระหว่างก่อสร้าง", color: "bg-teal-50 border-teal-100", dot: "bg-teal-600", slug: "lepas" as const, comingSoon: true },
+  { name: "Lepas", since: "2569", branches: "1 สาขา", highlight: "L4 · L6 · L8", rank: "เริ่มจำหน่าย 1 ส.ค. 2569", sales: "โชว์รูมเปิดแล้ว", color: "bg-teal-50 border-teal-100", dot: "bg-teal-600", slug: "lepas" as const, comingSoon: true },
   { name: "Geely", since: "2569", branches: "1 สาขา", highlight: "EX2 · EX5 · STARRAY EM-R", rank: "เปิดให้บริการ 1 ต.ค. 2569", sales: "โชว์รูมรัชดาเปิดแล้ว", color: "bg-sky-50 border-sky-100", dot: "bg-sky-600", slug: "geely" as const, comingSoon: true },
   { name: "GAC", since: "2569", branches: "1 สาขา", highlight: "AION · HYPTEC · GAC MOTOR", rank: "เริ่มจำหน่าย 14 พ.ย. 2569", sales: "โชว์รูมเปิดแล้ว", color: "bg-rose-50 border-rose-100", dot: "bg-rose-600", slug: "gac" as const, comingSoon: true },
 ];

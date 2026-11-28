@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BRANCH_SPS_ID } from "@/lib/spsBranches";
+import { BRANCH_SPS_ID, isRepairBookable } from "@/lib/spsBranches";
 
 // Service appointment windows — SPS itself returns hourly slots, but we book
 // customers into 2-hour windows instead (fewer, coarser options).
@@ -37,11 +37,15 @@ export async function GET(req: NextRequest) {
   const branch = searchParams.get("branch");
   const date = searchParams.get("date"); // YYYY-MM-DD
 
-  if (!branch || !BRANCH_SPS_ID[branch]) {
+  if (!branch || (!BRANCH_SPS_ID[branch] && !isRepairBookable(branch))) {
     return NextResponse.json({ error: "Invalid branch" }, { status: 400 });
   }
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+  }
+  // Branches without an SPS id have no live availability: offer the standard windows, staff confirm by phone.
+  if (!BRANCH_SPS_ID[branch]) {
+    return NextResponse.json({ slots: WINDOWS.map((w) => ({ time: `${w.start}-${w.end}`, available: true })), manual: true });
   }
 
   const branchId = BRANCH_SPS_ID[branch];

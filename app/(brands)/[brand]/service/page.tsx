@@ -11,7 +11,6 @@ import {
   type BrandSlug,
 } from "@/lib/brandConfig";
 import { getBranchesByBrand } from "@/lib/branchData";
-import { BRANCH_SPS_ID } from "@/lib/spsBranches";
 import { getFAQItems } from "@/lib/notion";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/site";
 import { faqPageJsonLd } from "@/lib/seo";
@@ -142,7 +141,6 @@ export default async function BrandServicePage({ params }: PageProps) {
 
   const accentColor = brand.accentColor ?? "#0F172A";
   const serviceOpen = brandBranches.some((b) => b.serviceOpen !== false);
-  const canBookService = brandBranches.some((b) => b.serviceOpen !== false && BRANCH_SPS_ID[b.name]);
   const serviceCategories = getServiceCategories(brand.displayName);
   const customerExperience = getCustomerExperience(brand.displayName);
 
@@ -169,11 +167,9 @@ export default async function BrandServicePage({ params }: PageProps) {
           brand={brand}
           breadcrumbs={breadcrumbs}
           primaryCta={
-            canBookService
+            serviceOpen
               ? { label: "นัดบริการ", href: `/booking?type=service&brand=${brand.notionBrand}` }
-              : serviceOpen
-                ? { label: "โทรนัดบริการ", href: `tel:${brandBranches[0]?.phone ?? ""}` }
-                : { label: "นัดทดลองขับ", href: `/booking?type=test_drive&brand=${brand.notionBrand}` }
+              : { label: "นัดทดลองขับ", href: `/booking?type=test_drive&brand=${brand.notionBrand}` }
           }
           secondaryCta={{
             label: `ดูรถ ${brand.displayName}`,
@@ -338,7 +334,7 @@ export default async function BrandServicePage({ params }: PageProps) {
                     ) : (
                     <div className="flex gap-3">
                       <Link
-                        href={BRANCH_SPS_ID[branch.name] ? `/booking?type=service&branch=${branch.id}` : `tel:${branch.contacts?.find((c) => c.department === "ฝ่ายบริการ")?.phone ?? branch.phone}`}
+                        href={`/booking?type=service&branch=${branch.id}`}
                         className="flex-1"
                       >
                         <Button
@@ -346,7 +342,7 @@ export default async function BrandServicePage({ params }: PageProps) {
                           className="w-full text-white border-0"
                           style={{ backgroundColor: accentColor }}
                         >
-                          {BRANCH_SPS_ID[branch.name] ? "นัดบริการ" : "โทรนัดบริการ"}
+                          นัดบริการ
                         </Button>
                       </Link>
                       {branch.lineUrl ? (

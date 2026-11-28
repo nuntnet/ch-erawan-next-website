@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BRANCH_SPS_ID } from "@/lib/spsBranches";
+import { BRANCH_SPS_ID, isRepairBookable } from "@/lib/spsBranches";
 import { z } from "zod";
 import { Client } from "@notionhq/client";
 import { sendAppointmentNotification, resolveBrandFromBranch } from "@/lib/email";
@@ -50,7 +50,9 @@ export async function POST(req: NextRequest) {
     }
 
     const branchId = BRANCH_SPS_ID[data.branch];
-    if (!branchId) {
+    // No SPS id (e.g. Lepas): still accept the appointment, but manually — Notion + email/LINE, no SPS push.
+    const manual = !branchId;
+    if (manual && !isRepairBookable(data.branch)) {
       return NextResponse.json(
         { error: "สาขาที่เลือกไม่รองรับการจองผ่านระบบนี้" },
         { status: 400 }
@@ -67,7 +69,7 @@ export async function POST(req: NextRequest) {
     const [timeStart, timeEnd] = data.preferredTime.includes("-")
       ? data.preferredTime.split("-")
       : [data.preferredTime, ""];
-    spsParams.set("branch_id", branchId);
+    spsParams.set("branch_id", branchId ?? "");
     spsParams.set("svb_date", toSpsDate(data.preferredDate));
     spsParams.set("svb_time", timeStart);
     spsParams.set("svb_time2", timeEnd);
@@ -103,6 +105,7 @@ export async function POST(req: NextRequest) {
     let spsResponseBody: string | undefined;
     let spsErrorMessage: string | undefined;
     try {
+      if (manual) throw new Error("manual-booking");
       const spsRes = await fetch(SPS_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -117,7 +120,7 @@ export async function POST(req: NextRequest) {
       }
     } catch (err) {
       spsErrorMessage = err instanceof Error ? err.message : String(err);
-      console.error("[service-booking] SPS proxy error:", spsErrorMessage);
+      if (!manual) console.error("[service-booking] SPS proxy error:", spsErrorMessage);
     }
 
     // Fold service details into Notes (appointments DB has no dedicated
@@ -162,7 +165,7 @@ export async function POST(req: NextRequest) {
     // key before storing since this log is otherwise just JSON in Turso.
     const loggedPayload = Object.fromEntries(spsParams);
     if (loggedPayload.api_key) loggedPayload.api_key = "[redacted]";
-    await logSpsCall({
+    if (!manual) await logSpsCall({
       branch: data.branch,
       branchId,
       customerName: data.customerName,
@@ -211,6 +214,11 @@ export async function POST(req: NextRequest) {
       notes: data.notes,
     });
     console.log("[service-booking] Bola LINE notification result:", JSON.stringify(bolaResult));
+
+    if (manual) {
+      // Not an SPS failure: this branch is handled by staff from the Notion/email/LINE notification.
+      return NextResponse.json({ success: true, spsSuccess: true, manual: true });
+    }
 
     if (!spsSuccess) {
       return NextResponse.json({

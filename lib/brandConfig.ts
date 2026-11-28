@@ -327,6 +327,8 @@ export const BRANDS: BrandConfig[] = [
     showroomImageUrl:
       "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
     social: {
+      facebook: "https://www.facebook.com/GACAIONCh.ErawanNakhonpathom/",
+      tiktok: "https://www.tiktok.com/@gac.aion08",
       // No LINE OA yet — shares the Nakhon Pathom front desk with Mitsubishi until GAC's own is created.
       line: "https://lin.ee/N7UjCTE",
     },

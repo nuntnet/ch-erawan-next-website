@@ -37,10 +37,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
     template: `%s | ${SITE_NAME}`,
-    default: `${SITE_NAME} | ตัวแทนจำหน่ายรถยนต์ Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, GAC, Lepas, Geely`,
+    default: `${SITE_NAME} | ตัวแทนจำหน่ายรถยนต์ Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, Lepas, Geely, GAC`,
   },
-  description: "ตัวแทนจำหน่ายรถยนต์ชั้นนำในจังหวัดนครปฐมและกรุงเทพฯ บริการซื้อ-ขาย ทดลองขับ และบริการหลังการขายครบวงจร Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, GAC, Lepas, Geely",
-  keywords: ["ช.เอราวัณ", "มาสด้า", "ฟอร์ด", "มิตซูบิชิ", "GWM", "Deepal", "Changan Deepal", "Changan", "ฉางอัน", "ดีพอล", "Kia", "GAC", "Lepas", "Geely", "รถยนต์นครปฐม", "ตัวแทนจำหน่าย"],
+  description: "ตัวแทนจำหน่ายรถยนต์ชั้นนำในจังหวัดนครปฐมและกรุงเทพฯ บริการซื้อ-ขาย ทดลองขับ และบริการหลังการขายครบวงจร Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, Lepas, Geely, GAC",
+  keywords: ["ช.เอราวัณ", "มาสด้า", "ฟอร์ด", "มิตซูบิชิ", "GWM", "Deepal", "Changan Deepal", "Changan", "ฉางอัน", "ดีพอล", "Kia", "Lepas", "Geely", "GAC", "รถยนต์นครปฐม", "ตัวแทนจำหน่าย"],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   alternates: { canonical: BASE_URL },

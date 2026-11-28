@@ -120,7 +120,7 @@ export default function ServiceLocator() {
   const [filterBrand, setFilterBrand] = useState("ทั้งหมด");
   const [activeTab, setActiveTab] = useState<"map" | "info" | "services">("map");
 
-  const brands = ["ทั้งหมด", "Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "GAC", "Lepas", "Geely"];
+  const brands = ["ทั้งหมด", "Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "Lepas", "Geely", "GAC"];
   const filtered = filterBrand === "ทั้งหมด" ? branches : branches.filter(b => b.brand === filterBrand);
   const selected = branches.find((b) => b.id === selectedBranch);
 

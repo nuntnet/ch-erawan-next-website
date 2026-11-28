@@ -117,11 +117,11 @@ function BookingForm() {
   const presetBranch = (() => {
     if (branchParam) {
       const hit = branchDirectory.find((b) => b.id === branchParam || b.name === branchParam);
-      return hit && BOOKABLE_BRANCH_NAMES.includes(hit.name) ? hit.name : "";
+      return hit && BOOKABLE_BRANCH_NAMES.includes(hit.name) && (typeParam !== "service" || BRANCH_SPS_ID[hit.name]) ? hit.name : "";
     }
     if (brandParam) {
       const names = branches.filter((b) => b.brand?.notionBrand === brandParam).map((b) => b.name);
-      return names.length === 1 ? names[0] : "";
+      return names.length === 1 && (typeParam !== "service" || BRANCH_SPS_ID[names[0]]) ? names[0] : "";
     }
     return "";
   })();

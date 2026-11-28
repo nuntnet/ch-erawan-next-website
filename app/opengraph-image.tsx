@@ -32,7 +32,7 @@ export default function OpenGraphImage() {
           ช.เอราวัณ กรุ๊ป
         </div>
         <div style={{ fontSize: 32, opacity: 0.85, textAlign: "center", maxWidth: 900 }}>
-          ตัวแทนจำหน่ายรถยนต์ Mazda · Ford · Mitsubishi · GWM · Deepal · Kia · GAC · Lepas · Geely
+          ตัวแทนจำหน่ายรถยนต์ Mazda · Ford · Mitsubishi · GWM · Deepal · Kia · Lepas · Geely · GAC
         </div>
         <div style={{ fontSize: 22, opacity: 0.6, marginTop: 24 }}>
           จ.นครปฐม · 10 สาขา

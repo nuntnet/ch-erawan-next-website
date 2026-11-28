@@ -18,7 +18,7 @@ config({ path: ".env.local" });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const notion: any = new Client({ auth: process.env.NOTION_API_KEY });
 const dryRun = process.argv.includes("--dry-run");
-const BRANDS = ["Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "GAC", "Lepas", "Geely"];
+const BRANDS = ["Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "Lepas", "Geely", "GAC"];
 
 const DBS: Record<string, string | undefined> = {
   cars: process.env.NOTION_CARS_DB_ID,

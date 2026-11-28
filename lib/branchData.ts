@@ -36,6 +36,8 @@ export interface Branch {
   contacts: BranchContact[];
   /** Set when the branch is announced but not yet operating (e.g. under construction). */
   openingDate?: string;
+  /** false = this branch does not take service/repair yet (defaults to true). Geely sales-only for now. */
+  serviceOpen?: boolean;
   /** Structured hours for schema.org openingHoursSpecification (when set, preferred over the free-text `hours`). */
   schemaHours?: { days: string[]; opens: string; closes: string }[];
   /** Schema.org addressLocality; defaults to นครปฐม when omitted. */
@@ -324,6 +326,86 @@ export const branches: Branch[] = [
     ],
   },
   {
+    id: "lepas-nakhonpathom",
+    brand: "Lepas",
+    name: "Lepas ช.เอราวัณ นครปฐม",
+    companyName: "บริษัท ช.เอราวัณ เนกซ์ จำกัด",
+    shortName: "Lepas นครปฐม",
+    isHQ: false,
+    address: "155 หมู่ 5 ต.ลำพยา อ.เมือง จ.นครปฐม 73000",
+    phone: "034-300-333",
+    fax: "034-300-390",
+    lineId: "@mitsuch.erawan",
+    lineUrl: "https://lin.ee/N7UjCTE",
+    hours: "จ–ศ 08:00–18:00 · ส–อา 08:00–17:00",
+    services: [
+      "ขายรถยนต์ใหม่ Lepas (L4, L6, L8)",
+      "ศูนย์บริการมาตรฐาน Lepas",
+      "Body & Paint (ใช้ร่วมกับ Mitsubishi นครปฐม)",
+      "EV Charging Station",
+      "ประกันภัยรถยนต์",
+    ],
+    mapUrl: "https://maps.app.goo.gl/nWnAMQXmwJnrntL97",
+    mapEmbed:
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.5!2d100.07!3d13.81!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDQ4JzM2LjAiTiAxMDDCsDA0JzEyLjAiRQ!5e0!3m2!1sth!2sth!4v1",
+    graphicMapUrl:
+      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783948602/ch-erawan/branch-maps/branch-map-lepas-nakhonpathom.png",
+    lat: 13.804027,
+    lng: 100.015492,
+    color: "bg-teal-600",
+    directions: [
+      "จากกรุงเทพฯ ใช้ถนนเพชรเกษม มุ่งหน้าจังหวัดนครปฐม",
+      "บริเวณ ต.ลำพยา อ.เมือง จ.นครปฐม (ที่ตั้งเดียวกับโชว์รูม Mitsubishi นครปฐม)",
+    ],
+    contacts: [
+      { department: "ฝ่ายขาย", phone: "094-413-3555" },
+      { department: "ฝ่ายบริการ", phone: "086-316-0100" },
+    ],
+  },
+  {
+    id: "geely-ratchada",
+    locality: "กรุงเทพมหานคร",
+    brand: "Geely",
+    name: "GEELY ช.เอราวัณ รัชดา",
+    companyName: "บริษัท ช.เอราวัณ ออโตเทค จำกัด",
+    shortName: "Geely รัชดา",
+    isHQ: false,
+    address: "161 ถนนรัชดาภิเษก แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพมหานคร 10800",
+    phone: "098-354-2979",
+    fax: "",
+    serviceOpen: false,
+    lineId: "@172vhprg",
+    lineUrl: "https://line.me/R/ti/p/@172vhprg",
+    // Confirmed by the owner (2026-10-13): Mon–Sat 08:30–17:30; Sundays and public holidays 09:00–17:00.
+    hours: "จ–ส 08:30–17:30 · อาทิตย์และวันหยุดนักขัตฤกษ์ 09:00–17:00",
+    schemaHours: [
+      { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "08:30", closes: "17:30" },
+      { days: ["Sunday"], opens: "09:00", closes: "17:00" },
+    ],
+    services: [
+      "ขายรถยนต์ใหม่ GEELY (EX2, EX5, STARRAY EM-R)",
+      "ทดลองขับ GEELY EV",
+      "ที่ปรึกษาการขาย และข้อเสนอไฟแนนซ์",
+      "ประกันภัยรถยนต์",
+    ],
+    mapUrl: "https://maps.app.goo.gl/famd7Pu5vYeYZQMF6",
+    mapEmbed: "https://www.google.com/maps?q=13.8305909,100.5342816&hl=th&output=embed",
+    // Built from OpenStreetMap tiles (© OpenStreetMap contributors); swap for the illustrated style when designed.
+    graphicMapUrl:
+      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1791866246/ch-erawan/branch-maps/branch-map-geely-ratchada.png",
+    // Pin from the official Google Maps link for GEELY ช.เอราวัณ รัชดา.
+    lat: 13.8305909,
+    lng: 100.5342816,
+    color: "bg-sky-600",
+    directions: [
+      "ตั้งอยู่บนถนนรัชดาภิเษก ใกล้ซอยรัชดาภิเษก 41 แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพฯ",
+      "กดปุ่ม \"นำทาง\" เพื่อเปิด Google Maps และเดินทางตามเส้นทางล่าสุด",
+    ],
+    contacts: [
+      { department: "ฝ่ายขาย", phone: "098-354-2979", email: "mkt.geelych.erawan@gmail.com" },
+    ],
+  },
+  {
     id: "gac-nakhonpathom",
     brand: "GAC",
     name: "GAC ช.เอราวัณ นครปฐม",
@@ -358,87 +440,6 @@ export const branches: Branch[] = [
     contacts: [
       { department: "ฝ่ายขาย", phone: "094-413-3555" },
       { department: "ฝ่ายบริการ", phone: "086-316-0100" },
-    ],
-  },
-  {
-    id: "lepas-nakhonpathom",
-    brand: "Lepas",
-    name: "Lepas ช.เอราวัณ นครปฐม",
-    companyName: "บริษัท ช.เอราวัณ เนกซ์ จำกัด",
-    shortName: "Lepas นครปฐม",
-    isHQ: false,
-    address: "155 หมู่ 5 ต.ลำพยา อ.เมือง จ.นครปฐม 73000",
-    phone: "034-300-333",
-    fax: "034-300-390",
-    lineId: "@mitsuch.erawan",
-    lineUrl: "https://lin.ee/N7UjCTE",
-    hours: "จ–ศ 08:00–18:00 · ส–อา 08:00–17:00",
-    services: [
-      "ขายรถยนต์ใหม่ Lepas (L4, L6, L8)",
-      "ศูนย์บริการมาตรฐาน Lepas",
-      "Body & Paint (ใช้ร่วมกับ Mitsubishi นครปฐม)",
-      "EV Charging Station",
-      "ประกันภัยรถยนต์",
-    ],
-    mapUrl: "https://maps.app.goo.gl/nWnAMQXmwJnrntL97",
-    mapEmbed:
-      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.5!2d100.07!3d13.81!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDQ4JzM2LjAiTiAxMDDCsDA0JzEyLjAiRQ!5e0!3m2!1sth!2sth!4v1",
-    graphicMapUrl:
-      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783948602/ch-erawan/branch-maps/branch-map-lepas-nakhonpathom.png",
-    lat: 13.804027,
-    lng: 100.015492,
-    color: "bg-teal-600",
-    directions: [
-      "จากกรุงเทพฯ ใช้ถนนเพชรเกษม มุ่งหน้าจังหวัดนครปฐม",
-      "บริเวณ ต.ลำพยา อ.เมือง จ.นครปฐม (ที่ตั้งเดียวกับโชว์รูม Mitsubishi นครปฐม)",
-      "โชว์รูมอยู่ระหว่างก่อสร้าง กำหนดเปิดตุลาคม 2569",
-    ],
-    contacts: [
-      { department: "ฝ่ายขาย", phone: "094-413-3555" },
-      { department: "ฝ่ายบริการ", phone: "086-316-0100" },
-    ],
-    openingDate: "ตุลาคม 2569",
-  },
-  {
-    id: "geely-ratchada",
-    locality: "กรุงเทพมหานคร",
-    brand: "Geely",
-    name: "GEELY ช.เอราวัณ รัชดา",
-    companyName: "บริษัท ช.เอราวัณ ออโตเทค จำกัด",
-    shortName: "Geely รัชดา",
-    isHQ: false,
-    address: "161 ถนนรัชดาภิเษก แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพมหานคร 10800",
-    phone: "098-354-2979",
-    fax: "",
-    lineId: "@172vhprg",
-    lineUrl: "https://line.me/R/ti/p/@172vhprg",
-    // Confirmed by the owner (2026-10-13): Mon–Sat 08:30–17:30; Sundays and public holidays 09:00–17:00.
-    hours: "จ–ส 08:30–17:30 · อาทิตย์และวันหยุดนักขัตฤกษ์ 09:00–17:00",
-    schemaHours: [
-      { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "08:30", closes: "17:30" },
-      { days: ["Sunday"], opens: "09:00", closes: "17:00" },
-    ],
-    services: [
-      "ขายรถยนต์ใหม่ GEELY (EX2, EX5, STARRAY EM-R)",
-      "ทดลองขับ GEELY EV",
-      "ที่ปรึกษาการขาย และข้อเสนอไฟแนนซ์",
-      "ประกันภัยรถยนต์",
-    ],
-    mapUrl: "https://maps.app.goo.gl/famd7Pu5vYeYZQMF6",
-    mapEmbed: "https://www.google.com/maps?q=13.8305909,100.5342816&hl=th&output=embed",
-    // Built from OpenStreetMap tiles (© OpenStreetMap contributors); swap for the illustrated style when designed.
-    graphicMapUrl:
-      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1791866246/ch-erawan/branch-maps/branch-map-geely-ratchada.png",
-    // Pin from the official Google Maps link for GEELY ช.เอราวัณ รัชดา.
-    lat: 13.8305909,
-    lng: 100.5342816,
-    color: "bg-sky-600",
-    directions: [
-      "ตั้งอยู่บนถนนรัชดาภิเษก ใกล้ซอยรัชดาภิเษก 41 แขวงวงศ์สว่าง เขตบางซื่อ กรุงเทพฯ",
-      "กดปุ่ม \"นำทาง\" เพื่อเปิด Google Maps และเดินทางตามเส้นทางล่าสุด",
-    ],
-    contacts: [
-      { department: "ฝ่ายขาย", phone: "098-354-2979", email: "mkt.geelych.erawan@gmail.com" },
     ],
   },
 ];

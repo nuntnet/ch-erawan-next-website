@@ -11,6 +11,7 @@ import {
   type BrandSlug,
 } from "@/lib/brandConfig";
 import { getBranchesByBrand } from "@/lib/branchData";
+import { BRANCH_SPS_ID } from "@/lib/spsBranches";
 import { getFAQItems } from "@/lib/notion";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/site";
 import { faqPageJsonLd } from "@/lib/seo";
@@ -140,6 +141,8 @@ export default async function BrandServicePage({ params }: PageProps) {
   ]);
 
   const accentColor = brand.accentColor ?? "#0F172A";
+  const serviceOpen = brandBranches.some((b) => b.serviceOpen !== false);
+  const canBookService = brandBranches.some((b) => b.serviceOpen !== false && BRANCH_SPS_ID[b.name]);
   const serviceCategories = getServiceCategories(brand.displayName);
   const customerExperience = getCustomerExperience(brand.displayName);
 
@@ -165,10 +168,13 @@ export default async function BrandServicePage({ params }: PageProps) {
         <BrandHero
           brand={brand}
           breadcrumbs={breadcrumbs}
-          primaryCta={{
-            label: "นัดบริการ",
-            href: `/booking?type=service&brand=${brand.notionBrand}`,
-          }}
+          primaryCta={
+            canBookService
+              ? { label: "นัดบริการ", href: `/booking?type=service&brand=${brand.notionBrand}` }
+              : serviceOpen
+                ? { label: "โทรนัดบริการ", href: `tel:${brandBranches[0]?.phone ?? ""}` }
+                : { label: "นัดทดลองขับ", href: `/booking?type=test_drive&brand=${brand.notionBrand}` }
+          }
           secondaryCta={{
             label: `ดูรถ ${brand.displayName}`,
             href: brand.hubPath,
@@ -325,10 +331,14 @@ export default async function BrandServicePage({ params }: PageProps) {
                       <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30 px-3 py-1.5 text-xs font-semibold">
                         เปิดให้บริการเร็วๆ นี้ · {branch.openingDate}
                       </div>
+                    ) : branch.serviceOpen === false ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30 px-3 py-1.5 text-xs font-semibold">
+                        ยังไม่เปิดรับซ่อมบำรุง — ขณะนี้เป็นโชว์รูมจำหน่ายและทดลองขับ
+                      </div>
                     ) : (
                     <div className="flex gap-3">
                       <Link
-                        href={`/booking?type=service&branch=${branch.id}`}
+                        href={BRANCH_SPS_ID[branch.name] ? `/booking?type=service&branch=${branch.id}` : `tel:${branch.contacts?.find((c) => c.department === "ฝ่ายบริการ")?.phone ?? branch.phone}`}
                         className="flex-1"
                       >
                         <Button
@@ -336,7 +346,7 @@ export default async function BrandServicePage({ params }: PageProps) {
                           className="w-full text-white border-0"
                           style={{ backgroundColor: accentColor }}
                         >
-                          นัดบริการ
+                          {BRANCH_SPS_ID[branch.name] ? "นัดบริการ" : "โทรนัดบริการ"}
                         </Button>
                       </Link>
                       {branch.lineUrl ? (

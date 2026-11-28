@@ -65,7 +65,7 @@ export default async function Career() {
             {`ใน 10 สาขา นครปฐมและกรุงเทพฯ ด้วยประสบการณ์กว่า ${getYearsOfExperience()} ปี`}
           </p>
           <div className="flex flex-wrap gap-4 text-sm text-white/50">
-            {["Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "GAC", "Lepas", "Geely"].map((b) => (
+            {["Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "Lepas", "Geely", "GAC"].map((b) => (
               <span key={b} className="bg-white/10 px-3 py-1 rounded-full">{b}</span>
             ))}
           </div>

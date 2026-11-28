@@ -125,19 +125,27 @@ const timeline: TimelineItem[] = [
   },
   {
     year: "2569",
-    title: "GAC และ Lepas",
-    desc: "ขยายสู่ 8 แบรนด์ ภายใต้ บริษัท ช.เอราวัณ เนกซ์ จำกัด — เปิดโชว์รูม GAC (AION, HYPTEC, GAC MOTOR) ที่ ต.ลำพยา เริ่มจำหน่ายและให้ทดลองขับตั้งแต่ 14 พฤศจิกายน 2569 พร้อมเปิดตัว Lepas แบรนด์พรีเมียมจาก Chery Group ซึ่งเริ่มเปิดขายรถแล้วระหว่างที่โชว์รูมกำลังก่อสร้าง",
-    milestone: "GAC · Lepas",
-    image: "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
-    imageAlt: "โชว์รูม GAC ช.เอราวัณ นครปฐม (แบบจำลอง 3 มิติ)",
+    title: "Lepas",
+    desc: "ขยายสู่ 7 แบรนด์ ภายใต้ บริษัท ช.เอราวัณ เนกซ์ จำกัด — เปิดตัว Lepas แบรนด์พรีเมียมจาก Chery Group ซึ่งเริ่มเปิดขายรถแล้วระหว่างที่โชว์รูมกำลังก่อสร้าง",
+    milestone: "Lepas Dealer",
+    image: BRAND_IMAGES.Lepas,
+    imageAlt: "Lepas Leopard Aesthetics",
   },
   {
     year: "2569",
     title: "Geely รัชดา",
-    desc: "ขยายสู่ 9 แบรนด์ เปิดโชว์รูม GEELY ช.เอราวัณ รัชดา ถนนรัชดาภิเษก เขตบางซื่อ กรุงเทพฯ เริ่มให้บริการตั้งแต่ 1 ตุลาคม 2569 ภายใต้ บริษัท ช.เอราวัณ ออโตเทค จำกัด — สาขาแรกของกลุ่มในกรุงเทพมหานคร",
+    desc: "ขยายสู่ 8 แบรนด์ เปิดโชว์รูม GEELY ช.เอราวัณ รัชดา ถนนรัชดาภิเษก เขตบางซื่อ กรุงเทพฯ เริ่มให้บริการตั้งแต่ 1 ตุลาคม 2569 ภายใต้ บริษัท ช.เอราวัณ ออโตเทค จำกัด — สาขาแรกของกลุ่มในกรุงเทพมหานคร",
     milestone: "Geely Dealer",
     image: BRAND_IMAGES.Geely,
     imageAlt: "ภาพประกอบโชว์รูม GEELY (ภาพที่สร้างด้วย AI)",
+  },
+  {
+    year: "2569",
+    title: "GAC นครปฐม",
+    desc: "ขยายสู่ 9 แบรนด์ ภายใต้ บริษัท ช.เอราวัณ เนกซ์ จำกัด — เปิดโชว์รูม GAC (AION, HYPTEC, GAC MOTOR) ที่ ต.ลำพยา เริ่มจำหน่ายและให้ทดลองขับตั้งแต่ 14 พฤศจิกายน 2569",
+    milestone: "GAC Dealer",
+    image: "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
+    imageAlt: "โชว์รูม GAC ช.เอราวัณ นครปฐม (แบบจำลอง 3 มิติ)",
   },
   {
     year: "ปัจจุบัน",
@@ -274,7 +282,7 @@ const management = [
 
 const stats = [
   { value: getYearsLabel(), label: "ปีแห่งประสบการณ์", sub: `ก่อตั้งปี ${FOUNDED_YEAR_BE}` },
-  { value: "9", label: "แบรนด์รถยนต์", sub: "Mazda · Ford · Mitsubishi · GWM · Deepal · Kia · GAC · Lepas · Geely" },
+  { value: "9", label: "แบรนด์รถยนต์", sub: "Mazda · Ford · Mitsubishi · GWM · Deepal · Kia · Lepas · Geely · GAC" },
   { value: "10", label: "สาขานครปฐม & กรุงเทพฯ", sub: "นครปฐม · สามพราน · รัชดา" },
   { value: "4", label: "ศูนย์ Body & Paint", sub: "มาตรฐาน OEM" },
   { value: "13.1%", label: "ส่วนแบ่งตลาดรวม", sub: "แบรนด์ในเครือ ปี 2568" },
@@ -295,9 +303,9 @@ const brandCards = [
 // Thai-market registration data (it didn't exist that year) — both stay out of the real
 // 2568 sales-share strip below and use custom status fields instead of fake market stats.
 const upcomingBrandCards = [
-  { name: "GAC", since: "2569", branches: "1 สาขา", highlight: "AION · HYPTEC · GAC MOTOR", rank: "เริ่มจำหน่าย 14 พ.ย. 2569", sales: "โชว์รูมเปิดแล้ว", color: "bg-rose-50 border-rose-100", dot: "bg-rose-600", slug: "gac" as const, comingSoon: true },
   { name: "Lepas", since: "2569", branches: "เร็วๆ นี้", highlight: "L4 · L6 · L8", rank: "เปิดขายแล้ว", sales: "โชว์รูมอยู่ระหว่างก่อสร้าง", color: "bg-teal-50 border-teal-100", dot: "bg-teal-600", slug: "lepas" as const, comingSoon: true },
   { name: "Geely", since: "2569", branches: "1 สาขา", highlight: "EX2 · EX5 · STARRAY EM-R", rank: "เปิดให้บริการ 1 ต.ค. 2569", sales: "โชว์รูมรัชดาเปิดแล้ว", color: "bg-sky-50 border-sky-100", dot: "bg-sky-600", slug: "geely" as const, comingSoon: true },
+  { name: "GAC", since: "2569", branches: "1 สาขา", highlight: "AION · HYPTEC · GAC MOTOR", rank: "เริ่มจำหน่าย 14 พ.ย. 2569", sales: "โชว์รูมเปิดแล้ว", color: "bg-rose-50 border-rose-100", dot: "bg-rose-600", slug: "gac" as const, comingSoon: true },
 ];
 
 const rosterCards = [...brandCards, ...upcomingBrandCards];

@@ -16,14 +16,14 @@ describe("branchData — GAC/Lepas", () => {
     expect(gac!.address).toBe(mitsu!.address);
   });
 
-  it("adds Lepas Nakhon Pathom co-located with Mitsubishi, not yet open", () => {
+  it("adds Lepas Nakhon Pathom co-located with Mitsubishi, service open", () => {
     const lepas = getBranchById("lepas-nakhonpathom");
     const mitsu = getBranchById("mitsubishi-nakhonpathom");
     expect(lepas).toBeDefined();
     expect(lepas!.brand).toBe("Lepas");
     expect(lepas!.companyName).toBe("บริษัท ช.เอราวัณ เนกซ์ จำกัด");
     expect(lepas!.phone).toBe("034-300-333");
-    expect(lepas!.openingDate).toBe("ตุลาคม 2569");
+    expect(lepas!.openingDate).toBeUndefined();
     expect(lepas!.lat).toBe(mitsu!.lat);
     expect(lepas!.lng).toBe(mitsu!.lng);
   });
@@ -53,5 +53,10 @@ describe("branchData — Geely Ratchada", () => {
   it("maps the Lepas branch to the lepas brand so test-drive bookings route to Lepas", () => {
     expect(resolveBrandFromBranch("Lepas ช.เอราวัณ นครปฐม")).toBe("lepas");
     expect(getBranchById("lepas-nakhonpathom")!.name).toBe("Lepas ช.เอราวัณ นครปฐม");
+  });
+
+  it("Geely is sales-only: service not open; GAC service is SPS-backed (branch 12)", () => {
+    expect(getBranchById("geely-ratchada")!.serviceOpen).toBe(false);
+    expect(getBranchById("gac-nakhonpathom")!.serviceOpen).not.toBe(false);
   });
 });

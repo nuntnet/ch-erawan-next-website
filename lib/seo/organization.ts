@@ -19,7 +19,7 @@ const HQ_ADDRESS = {
 };
 
 const dealerDescription =
-  "ตัวแทนจำหน่ายรถยนต์ชั้นนำในจังหวัดนครปฐมและกรุงเทพฯ Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, GAC, Lepas, Geely — 10 สาขา";
+  "ตัวแทนจำหน่ายรถยนต์ชั้นนำในจังหวัดนครปฐมและกรุงเทพฯ Mazda, Ford, Mitsubishi, GWM, Deepal, Kia, Lepas, Geely, GAC — 10 สาขา";
 
 /** Organization node for @graph */
 export function organizationNode() {

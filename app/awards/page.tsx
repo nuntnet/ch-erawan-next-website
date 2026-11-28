@@ -302,6 +302,9 @@ const allImages = [
   },
 ];
 
+// Newest first (year is a Buddhist-era string like "2568"); ties keep the original id order.
+const sortedImages = [...allImages].sort((a, b) => Number(b.year) - Number(a.year) || a.id - b.id);
+
 const BRAND_FILTERS = [
   { label: "ทั้งหมด", value: "all" },
   { label: "Mazda", value: "Mazda" },
@@ -316,8 +319,8 @@ export default function Awards() {
 
   const filteredImages =
     selectedBrand === "all"
-      ? allImages
-      : allImages.filter((img) => img.brand === selectedBrand);
+      ? sortedImages
+      : sortedImages.filter((img) => img.brand === selectedBrand);
 
   return (
     <div className="min-h-screen bg-white pt-[68px]">

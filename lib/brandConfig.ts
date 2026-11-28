@@ -305,35 +305,6 @@ export const BRANDS: BrandConfig[] = [
     },
   },
   {
-    slug: "gac",
-    notionBrand: "GAC",
-    displayName: "GAC",
-    displayNameTh: "จีเอซี",
-    tagline: "WHERE CRAFT MEETS TECHNOLOGY",
-    descriptionTh:
-      "ตัวแทนจำหน่าย GAC อย่างเป็นทางการ ครบทั้ง AION, HYPTEC และ GAC MOTOR — รถยนต์ไฟฟ้าและ PHEV จากผู้ผลิตรถยนต์รายใหญ่ของจีน โชว์รูมที่นครปฐมเริ่มจำหน่ายตั้งแต่ 14 พฤศจิกายน 2569 พร้อมให้ทดลองขับ",
-    logoPath: "/brands/gac.png",
-    logoScale: 1,
-    logoOnDark: "native",
-    accentColor: "#E31E24",
-    navBgImage:
-      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:good/v1783782707/ch-erawan/cars/gac-aion-y-plus.jpg",
-    hubPath: "/gac",
-    subLines: GAC_SUB_LINES,
-    featuredModels: [
-      { name: "AION Y Plus", slug: "gac-aion-y-plus-2025" },
-      { name: "HYPTEC HT", slug: "gac-hyptec-ht-2025" },
-    ],
-    showroomImageUrl:
-      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
-    social: {
-      facebook: "https://www.facebook.com/GACAIONCh.ErawanNakhonpathom/",
-      tiktok: "https://www.tiktok.com/@gac.aion08",
-      // No LINE OA yet — shares the Nakhon Pathom front desk with Mitsubishi until GAC's own is created.
-      line: "https://lin.ee/N7UjCTE",
-    },
-  },
-  {
     slug: "lepas",
     notionBrand: "Lepas",
     displayName: "Lepas",
@@ -388,6 +359,35 @@ export const BRANDS: BrandConfig[] = [
       instagram: "https://www.instagram.com/geely_ch.erawanratchada/",
       tiktok: "https://www.tiktok.com/@geelych.erawanratchada",
       line: "https://line.me/R/ti/p/@172vhprg",
+    },
+  },
+  {
+    slug: "gac",
+    notionBrand: "GAC",
+    displayName: "GAC",
+    displayNameTh: "จีเอซี",
+    tagline: "WHERE CRAFT MEETS TECHNOLOGY",
+    descriptionTh:
+      "ตัวแทนจำหน่าย GAC อย่างเป็นทางการ ครบทั้ง AION, HYPTEC และ GAC MOTOR — รถยนต์ไฟฟ้าและ PHEV จากผู้ผลิตรถยนต์รายใหญ่ของจีน โชว์รูมที่นครปฐมเริ่มจำหน่ายตั้งแต่ 14 พฤศจิกายน 2569 พร้อมให้ทดลองขับ",
+    logoPath: "/brands/gac.png",
+    logoScale: 1,
+    logoOnDark: "native",
+    accentColor: "#E31E24",
+    navBgImage:
+      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:good/v1783782707/ch-erawan/cars/gac-aion-y-plus.jpg",
+    hubPath: "/gac",
+    subLines: GAC_SUB_LINES,
+    featuredModels: [
+      { name: "AION Y Plus", slug: "gac-aion-y-plus-2025" },
+      { name: "HYPTEC HT", slug: "gac-hyptec-ht-2025" },
+    ],
+    showroomImageUrl:
+      "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
+    social: {
+      facebook: "https://www.facebook.com/GACAIONCh.ErawanNakhonpathom/",
+      tiktok: "https://www.tiktok.com/@gac.aion08",
+      // No LINE OA yet — shares the Nakhon Pathom front desk with Mitsubishi until GAC's own is created.
+      line: "https://lin.ee/N7UjCTE",
     },
   },
 ];

@@ -327,7 +327,13 @@ export function BrandNavTile({
           />
         </motion.div>
 
-        <div className="font-semibold text-sm text-[#0F172A]">
+        {/* One line only: a wrapped name (e.g. มิตซูบิชิ มอเตอร์ส) makes this card taller than its neighbours */}
+        <div
+          className={cn(
+            "font-semibold text-[#0F172A] whitespace-nowrap",
+            brand.displayNameTh.length > 16 ? "text-xs" : "text-sm"
+          )}
+        >
           {brand.displayNameTh}
         </div>
         <div className="text-[11px] text-gray-400 font-medium tracking-wide">

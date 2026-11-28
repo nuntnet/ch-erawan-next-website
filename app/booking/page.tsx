@@ -14,6 +14,7 @@ import { getBranchContact, branches as branchDirectory } from "@/lib/branchData"
 import { BRANDS } from "@/lib/brandConfig";
 import BrandLogo from "@/components/BrandLogo";
 import { trackGenerateLead } from "@/lib/ga4-events";
+import { BRANCH_SPS_ID } from "@/lib/spsBranches";
 
 type BookingType = "test_drive" | "service" | "body_paint" | "insurance_quote";
 
@@ -33,6 +34,7 @@ const BOOKABLE_BRANCH_NAMES = [
   "Kia ช.เอราวัณ นครปฐม",
   "GEELY ช.เอราวัณ รัชดา",
   "Lepas ช.เอราวัณ นครปฐม",
+  "GAC ช.เอราวัณ นครปฐม",
 ];
 
 // Each bookable branch paired with its brand's logo, for the radio-card picker.
@@ -191,6 +193,8 @@ function BookingForm() {
   const handleTypeChange = (type: BookingType) => {
     hasUserSelectedType.current = true;
     setSelectedType(type);
+    // Online service booking only exists for SPS-backed branches — drop a branch that can't take it.
+    if (type === "service") setForm(f => (f.branch && !BRANCH_SPS_ID[f.branch] ? { ...f, branch: "" } : f));
     const params = new URLSearchParams(searchParams.toString());
     params.set("type", type);
     router.replace(`/booking?${params.toString()}`, { scroll: false });
@@ -412,7 +416,7 @@ function BookingForm() {
               <div>
                 <Label className="text-gray-600 text-sm">สาขา {selectedType === "service" ? "*" : ""}</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5">
-                  {branches.map(({ name, brand }) => {
+                  {branches.filter(({ name }) => selectedType !== "service" || BRANCH_SPS_ID[name]).map(({ name, brand }) => {
                     const isSelected = form.branch === name;
                     return (
                       <button

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BRANCH_SPS_ID } from "@/lib/spsBranches";
 
 // Service appointment windows — SPS itself returns hourly slots, but we book
 // customers into 2-hour windows instead (fewer, coarser options).
@@ -30,15 +31,6 @@ function aggregateToWindows(rawSlots: { time: string; available: boolean }[]) {
   });
 }
 
-const BRANCH_SPS_ID: Record<string, string> = {
-  "มาสด้า ช.เอราวัณ นครปฐม": "1",
-  "มาสด้า ช.เอราวัณ ศาลายา": "2",
-  "ฟอร์ด ช.เอราวัณ อ้อมใหญ่": "3",
-  "มิตซูบิชิ ช.เอราวัณ นครปฐม": "4",
-  "GWM ช.เอราวัณ นครปฐม": "7",
-  "Deepal ช.เอราวัณ ศาลายา": "8",
-  "Kia ช.เอราวัณ นครปฐม": "9",
-};
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

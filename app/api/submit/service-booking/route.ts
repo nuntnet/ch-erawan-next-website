@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BRANCH_SPS_ID } from "@/lib/spsBranches";
 import { z } from "zod";
 import { Client } from "@notionhq/client";
 import { sendAppointmentNotification, resolveBrandFromBranch } from "@/lib/email";
@@ -11,17 +12,6 @@ const SPS_ENDPOINT = process.env.SPS_BASE_URL
   ? `${process.env.SPS_BASE_URL}/servicebooking_form.php`
   : "https://system.ch-erawan.com/sps/servicebooking_form.php";
 
-// Branch name → SPS branch_id mapping
-const BRANCH_SPS_ID: Record<string, string> = {
-  "มาสด้า ช.เอราวัณ นครปฐม": "1",
-  "มาสด้า ช.เอราวัณ ศาลายา": "2",
-  "ฟอร์ด ช.เอราวัณ อ้อมใหญ่": "3",
-  "ฟอร์ด ช.เอราวัณ นครปฐม": "3",
-  "มิตซูบิชิ ช.เอราวัณ นครปฐม": "4",
-  "GWM ช.เอราวัณ นครปฐม": "7",
-  "Deepal ช.เอราวัณ ศาลายา": "8",
-  "Kia ช.เอราวัณ นครปฐม": "9",
-};
 
 const schema = z.object({
   customerName: z.string().min(1),

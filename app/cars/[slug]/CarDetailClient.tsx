@@ -12,6 +12,7 @@ import { Calendar, ArrowLeft, ChevronLeft, ChevronRight, Calculator, Share2, Zap
 import type { Car } from "@/lib/notion-types";
 import { BRAND_BY_NOTION } from "@/lib/brandConfig";
 import Ga4PageSignals from "@/components/Ga4PageSignals";
+import { getCarLaunch, LAUNCH_SPEC_KEYS } from "@/lib/carLaunch";
 
 // Human-readable Thai labels for spec keys
 const SPEC_LABELS: Record<string, string> = {
@@ -103,6 +104,7 @@ export default function CarDetailClient({ car, relatedCars = [] }: { car: Car; r
 
   useTrackEvent("car_view", { path: `/cars/${car.slug || car.id}`, brand: car.brand, model: car.model });
 
+  const launch = getCarLaunch(car);
   const basePrice = car.priceMin || 1000000;
   const downAmount = Math.round(basePrice * downPayment / 100);
   const loanAmount = basePrice - downAmount;
@@ -265,7 +267,7 @@ export default function CarDetailClient({ car, relatedCars = [] }: { car: Car; r
                       {(() => {
                         const usedKeys = new Set([...SPEC_GROUPS.flatMap(g => g.keys), "features", "description"]);
                         // "trims" / "official_url" feed the Geely model pages (lib/geelyModels.ts), not the spec table.
-                        const extras = Object.entries(car.specs).filter(([k]) => !usedKeys.has(k) && k !== "trims" && k !== "official_url");
+                        const extras = Object.entries(car.specs).filter(([k]) => !usedKeys.has(k) && k !== "trims" && k !== "official_url" && !(LAUNCH_SPEC_KEYS as readonly string[]).includes(k));
                         if (extras.length === 0) return null;
                         return (
                           <div>
@@ -305,16 +307,29 @@ export default function CarDetailClient({ car, relatedCars = [] }: { car: Car; r
                 )}
               </div>
               <h1 className="text-2xl font-bold text-[#0F172A] mb-3">{car.model}</h1>
-              <div className="text-[#0F172A] font-bold text-2xl mb-1">
-                ฿{car.priceMin.toLocaleString()}
-                {car.priceMax > car.priceMin && ` – ฿${car.priceMax.toLocaleString()}`}
-              </div>
-              <p className="text-xs text-[#64748B] mb-5">ราคาเริ่มต้น (ยังไม่รวมค่าใช้จ่ายอื่น)</p>
+              {launch.comingSoon || car.priceMin <= 0 ? (
+                <>
+                  <div className="text-[#0F172A] font-bold text-xl mb-1">
+                    {launch.comingSoon ? `เปิดตัว${launch.label ? ` ${launch.label}` : "เร็วๆ นี้"}` : "สอบถามราคา"}
+                  </div>
+                  <p className="text-xs text-[#64748B] mb-5">
+                    {launch.comingSoon ? "ประกาศราคาเมื่อเปิดตัว — ลงทะเบียนสนใจเพื่อรับข่าวสาร" : "กรุณาติดต่อที่ปรึกษาการขายเพื่อสอบถามราคาล่าสุด"}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="text-[#0F172A] font-bold text-2xl mb-1">
+                    ฿{car.priceMin.toLocaleString()}
+                    {car.priceMax > car.priceMin && ` – ฿${car.priceMax.toLocaleString()}`}
+                  </div>
+                  <p className="text-xs text-[#64748B] mb-5">ราคาเริ่มต้น (ยังไม่รวมค่าใช้จ่ายอื่น)</p>
+                </>
+              )}
               <div className="space-y-3">
-                <Link href={`/booking?type=test_drive&car=${car.model}`}>
+                <Link href={launch.comingSoon ? "/contact" : `/booking?type=test_drive&car=${car.model}`}>
                   <Button className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold">
                     <Calendar className="w-4 h-4 mr-2" />
-                    นัดหมายทดลองขับ
+                    {launch.comingSoon ? "ลงทะเบียนสนใจ" : "นัดหมายทดลองขับ"}
                   </Button>
                 </Link>
                 <Button

@@ -331,7 +331,7 @@ export const branches: Branch[] = [
     shortName: "GAC นครปฐม",
     isHQ: false,
     address: "155 หมู่ 5 ต.ลำพยา อ.เมือง จ.นครปฐม 73000",
-    phone: "034-300-333",
+    phone: "034-300-334",
     fax: "034-300-390",
     lineId: "@mitsuch.erawan",
     lineUrl: "https://lin.ee/N7UjCTE",
@@ -344,8 +344,7 @@ export const branches: Branch[] = [
       "ประกันภัยรถยนต์",
     ],
     mapUrl: "https://maps.app.goo.gl/nWnAMQXmwJnrntL97",
-    mapEmbed:
-      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.5!2d100.07!3d13.81!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDQ4JzM2LjAiTiAxMDDCsDA0JzEyLjAiRQ!5e0!3m2!1sth!2sth!4v1",
+    mapEmbed: "https://www.google.com/maps?q=13.804027,100.015492&hl=th&output=embed",
     graphicMapUrl:
       "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783948600/ch-erawan/branch-maps/branch-map-gac-nakhonpathom.png",
     lat: 13.804027,
@@ -354,13 +353,12 @@ export const branches: Branch[] = [
     directions: [
       "จากกรุงเทพฯ ใช้ถนนเพชรเกษม มุ่งหน้าจังหวัดนครปฐม",
       "บริเวณ ต.ลำพยา อ.เมือง จ.นครปฐม (ที่ตั้งเดียวกับโชว์รูม Mitsubishi นครปฐม)",
-      "โชว์รูมอยู่ระหว่างก่อสร้าง กำหนดเปิดตุลาคม 2569",
+      "โชว์รูม GAC เริ่มจำหน่ายและเปิดให้ทดลองขับตั้งแต่ 14 พฤศจิกายน 2569",
     ],
     contacts: [
       { department: "ฝ่ายขาย", phone: "094-413-3555" },
       { department: "ฝ่ายบริการ", phone: "086-316-0100" },
     ],
-    openingDate: "ตุลาคม 2569",
   },
   {
     id: "lepas-nakhonpathom",

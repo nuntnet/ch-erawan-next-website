@@ -31,7 +31,12 @@ export function trackGenerateLead(params: { inquiryType: InquiryType; branch?: s
 /** Fired by OutboundClickTracker for any line.me/lin.ee link click. */
 export function trackClickLine(params: { path: string; lineUrl: string }): void {
   // Clicks on /geely pages always count as Geely, even if a shared/legacy OA link is used.
-  const brand = params.path.startsWith("/geely") ? "Geely" : brandFromLineUrl(params.lineUrl);
+  // GAC still shares the Mitsubishi OA, so /gac pages must be attributed by path, not by URL.
+  const brand = params.path.startsWith("/geely")
+    ? "Geely"
+    : params.path.startsWith("/gac")
+      ? "GAC"
+      : brandFromLineUrl(params.lineUrl);
   fire("click_line", {
     path: params.path,
     line_url: params.lineUrl,

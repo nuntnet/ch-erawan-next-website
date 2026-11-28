@@ -311,7 +311,7 @@ export const BRANDS: BrandConfig[] = [
     displayNameTh: "จีเอซี",
     tagline: "WHERE CRAFT MEETS TECHNOLOGY",
     descriptionTh:
-      "ตัวแทนจำหน่าย GAC อย่างเป็นทางการ ครบทั้ง AION, HYPTEC และ GAC MOTOR — รถยนต์ไฟฟ้าและ PHEV จากผู้ผลิตรถยนต์รายใหญ่ของจีน กำลังก่อสร้างโชว์รูมที่นครปฐม เปิดให้บริการตุลาคม 2569",
+      "ตัวแทนจำหน่าย GAC อย่างเป็นทางการ ครบทั้ง AION, HYPTEC และ GAC MOTOR — รถยนต์ไฟฟ้าและ PHEV จากผู้ผลิตรถยนต์รายใหญ่ของจีน โชว์รูมที่นครปฐมเริ่มจำหน่ายตั้งแต่ 14 พฤศจิกายน 2569 พร้อมให้ทดลองขับ",
     logoPath: "/brands/gac.png",
     logoScale: 1,
     logoOnDark: "native",
@@ -326,7 +326,6 @@ export const BRANDS: BrandConfig[] = [
     ],
     showroomImageUrl:
       "https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/v1783781107/ch-erawan/brands/gac-nakhonpathom-exterior-render.png",
-    comingSoonLabel: "โชว์รูมเปิดเร็วๆ นี้ · Coming Soon ตุลาคม 2569",
     social: {
       // No LINE OA yet — shares the Nakhon Pathom front desk with Mitsubishi until GAC's own is created.
       line: "https://lin.ee/N7UjCTE",

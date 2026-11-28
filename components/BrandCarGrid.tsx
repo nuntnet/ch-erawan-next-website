@@ -1,3 +1,4 @@
+import { getCarLaunch } from "@/lib/carLaunch";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Fuel, Gauge, Calendar } from "lucide-react";
@@ -52,7 +53,11 @@ export default function BrandCarGrid({
                   loading="lazy"
                   decoding="async"
                 />
-                {car.isBestSeller && (
+                {getCarLaunch(car).comingSoon ? (
+                  <Badge className="absolute top-3 left-3 bg-[#DD5259] text-white text-[10px] font-semibold px-2.5 py-1 border-0">
+                    เปิดตัวเร็วๆ นี้{getCarLaunch(car).label ? ` · ${getCarLaunch(car).label}` : ""}
+                  </Badge>
+                ) : car.isBestSeller && (
                   <Badge className="absolute top-3 left-3 bg-[#0F172A] text-white text-[10px] font-semibold px-2.5 py-1 border-0">
                     แนะนำ
                   </Badge>

@@ -28,7 +28,8 @@ export async function generateMetadata({
   if (!car) return { title: "ไม่พบรถ" };
   const title = `${car.brand} ${car.model} ${car.year}`;
   const description =
-    car.description || `${car.brand} ${car.model} ราคาเริ่มต้น ฿${car.priceMin.toLocaleString()}`;
+    car.description ||
+    (car.priceMin > 0 ? `${car.brand} ${car.model} ราคาเริ่มต้น ฿${car.priceMin.toLocaleString()}` : `${car.brand} ${car.model} ที่ ช.เอราวัณ กรุ๊ป`);
   // Geely cars live on /geely/models/<slug> (same content) — point search engines there.
   const path =
     car.brand === "Geely" ? geelyModelPath(modelSlugFromCarSlug(car.slug || slug)) : `/cars/${car.slug || slug}`;

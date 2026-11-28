@@ -3,14 +3,14 @@ import { getBranchById } from "@/lib/branchData";
 import { resolveBrandFromBranch } from "@/lib/email";
 
 describe("branchData — GAC/Lepas", () => {
-  it("adds GAC Nakhon Pathom co-located with Mitsubishi, not yet open", () => {
+  it("adds GAC Nakhon Pathom co-located with Mitsubishi, open since 14 Nov 2026", () => {
     const gac = getBranchById("gac-nakhonpathom");
     const mitsu = getBranchById("mitsubishi-nakhonpathom");
     expect(gac).toBeDefined();
     expect(gac!.brand).toBe("GAC");
     expect(gac!.companyName).toBe("บริษัท ช.เอราวัณ เนกซ์ จำกัด");
-    expect(gac!.phone).toBe("034-300-333");
-    expect(gac!.openingDate).toBe("ตุลาคม 2569");
+    expect(gac!.phone).toBe("034-300-334");
+    expect(gac!.openingDate).toBeUndefined();
     expect(gac!.lat).toBe(mitsu!.lat);
     expect(gac!.lng).toBe(mitsu!.lng);
     expect(gac!.address).toBe(mitsu!.address);

@@ -5,7 +5,7 @@
 // components/LineOAFloat.tsx and the `line:` fields in lib/brandConfig.ts. The
 // codes/handles are stable per-brand LINE Official Accounts.
 //
-// Note: GAC and Lepas currently reuse Mitsubishi's LINE OA (lin.ee/N7UjCTE),
+// Note: Lepas currently reuses Mitsubishi's LINE OA (lin.ee/N7UjCTE),
 // so clicks from that link resolve to "Mitsubishi" — they share one real
 // account and can't be told apart.
 const LINE_URL_BRAND: { match: string; brand: string }[] = [
@@ -21,6 +21,7 @@ const LINE_URL_BRAND: { match: string; brand: string }[] = [
   { match: "gwmch.erawan", brand: "GWM" },
   { match: "XQiajzI", brand: "Kia" },
   { match: "172vhprg", brand: "Geely" },
+  { match: "091hsxsu", brand: "GAC" },
   { match: "kiach.erawan", brand: "Kia" },
 ];
 

@@ -13,6 +13,7 @@ const LINE_ACCOUNTS: { brand: string; lineId: string; url: string | null }[] = [
   { brand: "GWM",        lineId: "@gwmch.erawan",   url: "https://line.me/R/ti/p/@gwmch.erawan" },
   { brand: "Kia",        lineId: "@kiach.erawan",   url: "https://line.me/R/ti/p/@kiach.erawan" },
   { brand: "Geely",      lineId: "@172vhprg",       url: "https://line.me/R/ti/p/@172vhprg" },
+  { brand: "GAC",        lineId: "@091hsxsu",       url: "https://line.me/R/ti/p/@091hsxsu" },
 ];
 
 const LINE_SVG = (

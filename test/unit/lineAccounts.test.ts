@@ -9,6 +9,7 @@ describe("brandFromLineUrl", () => {
     expect(brandFromLineUrl("https://lin.ee/xKFaZcUG")).toBe("GWM");
     expect(brandFromLineUrl("https://lin.ee/XQiajzI")).toBe("Kia");
     expect(brandFromLineUrl("https://line.me/R/ti/p/@172vhprg")).toBe("Geely");
+    expect(brandFromLineUrl("https://line.me/R/ti/p/@091hsxsu")).toBe("GAC");
   });
 
   it("resolves line.me/@handle links to their brand", () => {

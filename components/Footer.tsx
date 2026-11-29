@@ -14,6 +14,7 @@ const LINE_ACCOUNTS: { brand: string; lineId: string; url: string | null; color:
   { brand: "GWM",        lineId: "ฝ่ายขาย", url: "https://lin.ee/xKFaZcUG", color: "#C8102E" },
   { brand: "Kia",        lineId: "ฝ่ายขาย", url: "https://lin.ee/XQiajzI", color: "#BB162B" },
   { brand: "Geely",      lineId: "ฝ่ายขาย", url: "https://line.me/R/ti/p/@172vhprg", color: "#0B5CAD" },
+  { brand: "GAC",        lineId: "ฝ่ายขาย", url: "https://line.me/R/ti/p/@091hsxsu", color: "#E31E24" },
 ];
 
 const LINE_SVG = (

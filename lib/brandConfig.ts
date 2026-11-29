@@ -386,8 +386,7 @@ export const BRANDS: BrandConfig[] = [
     social: {
       facebook: "https://www.facebook.com/GACAIONCh.ErawanNakhonpathom/",
       tiktok: "https://www.tiktok.com/@gac.aion08",
-      // No LINE OA yet — shares the Nakhon Pathom front desk with Mitsubishi until GAC's own is created.
-      line: "https://lin.ee/N7UjCTE",
+      line: "https://line.me/R/ti/p/@091hsxsu",
     },
   },
 ];

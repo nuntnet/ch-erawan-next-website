@@ -22,7 +22,7 @@ describe("branchData — GAC/Lepas", () => {
     expect(lepas).toBeDefined();
     expect(lepas!.brand).toBe("Lepas");
     expect(lepas!.companyName).toBe("บริษัท ช.เอราวัณ เนกซ์ จำกัด");
-    expect(lepas!.phone).toBe("034-300-333");
+    expect(lepas!.phone).toBe("034-300-340");
     expect(lepas!.openingDate).toBeUndefined();
     expect(lepas!.lat).toBe(mitsu!.lat);
     expect(lepas!.lng).toBe(mitsu!.lng);
@@ -58,5 +58,11 @@ describe("branchData — Geely Ratchada", () => {
   it("Geely is sales-only: service not open; GAC service is SPS-backed (branch 12)", () => {
     expect(getBranchById("geely-ratchada")!.serviceOpen).toBe(false);
     expect(getBranchById("gac-nakhonpathom")!.serviceOpen).not.toBe(false);
+  });
+
+  it("uses the confirmed per-branch phone numbers", () => {
+    expect(getBranchById("lepas-nakhonpathom")!.phone).toBe("034-300-340");
+    expect(getBranchById("kia-nakhonpathom")!.phone).toBe("02-431-1565");
+    expect(getBranchById("deepal-salaya")!.phone).toBe("02-482-2288");
   });
 });

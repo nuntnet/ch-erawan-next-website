@@ -1,0 +1,35 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { sendJobApplicationEmail, jobApplicationRecipient, type JobApplicationEmailPayload } from "@/lib/email";
+
+const payload: JobApplicationEmailPayload = {
+  position: "ที่ปรึกษาการขาย", brand: "Mazda", branchLabel: "Mazda นครปฐม", jobUrl: "https://www.ch-erawan.com/career/x",
+  name: "สมชาย ใจดี", nickname: "", phone: "0812345678", email: "a@b.co", lineId: "", age: "", educationLevel: "",
+  experienceYears: "", currentPosition: "", expectedSalary: "", availableFrom: "", coverNote: "", sourceDetail: "",
+  consentAt: "12/12/2569", resume: { filename: "resume.pdf", content: Buffer.from("%PDF"), contentType: "application/pdf" },
+};
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("sendJobApplicationEmail", () => {
+  it("sends to the HR inbox via Resend with the PDF attached and reply-to the applicant", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    await expect(sendJobApplicationEmail(payload)).resolves.toBe("resend");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]!.body));
+    expect(body.to).toBe("hr@ch-erawan.com");
+    expect(body.reply_to).toBe("a@b.co");
+    expect(body.subject).toContain("Mazda นครปฐม");
+    expect(body.attachments).toEqual([{ filename: "resume.pdf", content: Buffer.from("%PDF").toString("base64") }]);
+  });
+
+  it("recipient is configurable", () => {
+    vi.stubEnv("CAREER_APPLICATION_EMAIL", " jobs@example.com ");
+    expect(jobApplicationRecipient()).toBe("jobs@example.com");
+  });
+
+  it("throws when no provider is configured, so the form never fakes success", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("SMTP_HOST", "");
+    await expect(sendJobApplicationEmail(payload)).rejects.toThrow();
+  });
+});

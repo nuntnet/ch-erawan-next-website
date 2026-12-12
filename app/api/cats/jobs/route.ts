@@ -1,16 +1,16 @@
-import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   JOB_CATEGORIES,
-  JOB_BRANCHES,
   JOB_STATUSES,
   upsertJobPosting,
   setJobPostingStatus,
   listAllJobPostings,
   type JobPostingInput,
 } from "@/lib/jobs";
+import { jobBranchKeys, resolveJobBranch } from "@/lib/job-branches";
+import { checkCatsSecret } from "@/lib/cats-auth";
 
 // ───────────────────────────────────────────────────────
 // Inbound sync endpoint for CATS (the ATS at cats.ch-erawan.com).
@@ -23,7 +23,25 @@ const jobSchema = z.object({
   title: z.string().min(1),
   code: z.string().nullable().optional(),
   category: z.enum(JOB_CATEGORIES),
-  branches: z.array(z.enum(JOB_BRANCHES)).min(1),
+  // Any branch in lib/branchData.ts (id), "hq", or a legacy code — normalized to the canonical key.
+  branches: z
+    .array(z.string())
+    .min(1)
+    .transform((codes, ctx) => {
+      const keys: string[] = [];
+      for (const code of codes) {
+        const key = resolveJobBranch(code);
+        if (!key) {
+          ctx.addIssue({
+            code: "custom",
+            message: `Unknown branch "${code}". Valid: ${jobBranchKeys().join(", ")}`,
+          });
+          continue;
+        }
+        if (!keys.includes(key)) keys.push(key);
+      }
+      return keys;
+    }),
   salary: z.string().nullable().optional(),
   employmentType: z.string().nullable().optional(),
   requirements: z.array(z.string()).nullable().optional(),
@@ -34,23 +52,14 @@ const jobSchema = z.object({
 
 const batchSchema = z.object({ jobs: z.array(z.unknown()).min(1) });
 
-function checkSecret(req: NextRequest): boolean {
-  const expected = process.env.CATS_SYNC_SECRET;
-  if (!expected) return false; // fail closed if not configured
-  const auth = req.headers.get("authorization") ?? "";
-  const provided = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
+const checkSecret = checkCatsSecret;
 
 function unauthorized() {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 
 function revalidateCareer() {
-  revalidatePath("/career");
+  revalidatePath("/career", "layout"); // list + every /career/[id] detail page
 }
 
 /** Create/update one or many job postings. Body: { jobs: [...] } or a single job object. */

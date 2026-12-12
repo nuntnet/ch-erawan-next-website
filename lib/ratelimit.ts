@@ -46,3 +46,26 @@ export async function checkAuthRateLimit(identifier: string): Promise<{
   }
   return authRateLimiter.limit(identifier);
 }
+
+/** Public job-application form: 5 submissions per 10 minutes per IP (null = disabled). */
+const applicationRateLimiter: Ratelimit | null =
+  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+    ? new Ratelimit({
+        redis: new Redis({
+          url: process.env.UPSTASH_REDIS_REST_URL,
+          token: process.env.UPSTASH_REDIS_REST_TOKEN,
+        }),
+        limiter: Ratelimit.slidingWindow(5, "600 s"),
+        analytics: false,
+        prefix: "ratelimit:job-apply",
+      })
+    : null;
+
+export async function checkApplicationRateLimit(identifier: string): Promise<boolean> {
+  if (!applicationRateLimiter) return true;
+  try {
+    return (await applicationRateLimiter.limit(identifier)).success;
+  } catch {
+    return true; // never block applicants because Redis is down
+  }
+}

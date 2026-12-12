@@ -2,11 +2,12 @@ openapi: 3.0.3
 info:
   title: Ch.Erawan Career Page — CATS Sync API
   description: >
-    Inbound webhook for CATS (cats.ch-erawan.com) to push job postings into the
-    ch-erawan-next career page. See docs/CATS_SYNC_API.md for prose docs.
-  version: "1.0.0"
+    Inbound endpoint for CATS (cats.ch-erawan.com, on the internal NAS) to push
+    job postings to the public career page. Applications go back to CATS by
+    email to the HR inbox it already ingests (no API). See docs/CATS_SYNC_API.md.
+  version: "2.0.0"
 servers:
-  - url: https://newweb.ch-erawan.com
+  - url: https://www.ch-erawan.com
     description: Production
   - url: https://staging.ch-erawan.com
     description: Staging
@@ -43,7 +44,7 @@ paths:
                   title: ที่ปรึกษาการขาย (Sales Consultant)
                   code: SC
                   category: sales
-                  branches: [mazda_npt, ford_omnoi]
+                  branches: [mazda-nakhonpathom, ford-omnoi]
                   salary: ตามประสบการณ์ + commission
                   employmentType: งานประจำ
                   requirements: ["วุฒิ ปวส. ขึ้นไป", "มีใจรักงานบริการ"]
@@ -56,7 +57,7 @@ paths:
                     - externalId: cats-1
                       title: ช่างเทคนิค
                       category: service
-                      branches: [gwm_npt]
+                      branches: [gwm-nakhonpathom]
                       status: open
                     - externalId: cats-2
                       title: พนักงานบัญชี
@@ -148,15 +149,15 @@ components:
       enum: [sales, service, finance, support, mgmt]
     JobBranch:
       type: string
-      enum:
-        - mazda_npt
-        - mazda_salaya
-        - deepal_salaya
-        - ford_omnoi
-        - mitsubishi_npt
-        - gwm_npt
-        - kia_sampran
-        - hq
+      description: >
+        A branch id from the website's lib/branchData.ts (e.g. mazda-nakhonpathom,
+        mazda-salaya, deepal-salaya, ford-omnoi, mitsubishi-nakhonpathom,
+        gwm-nakhonpathom, kia-nakhonpathom, lepas-nakhonpathom, geely-ratchada,
+        gac-nakhonpathom), or "hq". Underscores are accepted in place of hyphens,
+        and the v1 codes (mazda_npt, mazda_salaya, deepal_salaya, ford_omnoi,
+        mitsubishi_npt, gwm_npt, kia_sampran) still work. Stored as the branch id.
+        An unknown code fails validation and the error lists the valid ones.
+      example: gac-nakhonpathom
     JobStatus:
       type: string
       enum: [open, closed]

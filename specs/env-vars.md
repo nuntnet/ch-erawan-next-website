@@ -86,6 +86,7 @@ turso db tokens create ch-erawan
 | `SMTP_PASS` | optional | SMTP password |
 | `SMTP_FROM` | optional | From header (default: `SMTP_USER`) |
 | `SMTP_SECURE` | optional | `"true"` สำหรับ port 465 |
+| `CAREER_APPLICATION_EMAIL` | optional | กล่องที่รับใบสมัครงานจากเว็บ (default `hr@ch-erawan.com` — กล่องที่ n8n/CATS อ่าน) ต้องมี Resend หรือ SMTP ตั้งไว้ ไม่งั้นฟอร์มสมัครส่งไม่ได้ |
 | `NON_SALES_APPOINTMENT_NOTIFY_EMAIL` | optional | override อีเมลรับแจ้ง service/body_paint/insurance_quote (default: `nuntawit@ch-erawan.com`) |
 
 **อีเมลแจ้งเตือนแยกตามแบรนด์ (เฉพาะแผนกขาย — `test_drive` เท่านั้น):** ตั้งค่าใน **Notion Settings DB** (`NOTION_SETTINGS_DB_ID`)

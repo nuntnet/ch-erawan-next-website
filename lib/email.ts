@@ -128,7 +128,18 @@ function buildAppointmentHtmlBody(data: AppointmentEmailPayload): string | undef
   return rows.join("\n");
 }
 
-async function sendViaResend(to: string, subject: string, text: string, html?: string): Promise<boolean> {
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
+interface SendExtras {
+  attachments?: EmailAttachment[];
+  replyTo?: string;
+}
+
+async function sendViaResend(to: string, subject: string, text: string, html?: string, extras: SendExtras = {}): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   if (!apiKey) return false;
@@ -139,7 +150,17 @@ async function sendViaResend(to: string, subject: string, text: string, html?: s
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ from, to, subject, text, ...(html ? { html } : {}) }),
+    body: JSON.stringify({
+      from,
+      to,
+      subject,
+      text,
+      ...(html ? { html } : {}),
+      ...(extras.replyTo ? { reply_to: extras.replyTo } : {}),
+      ...(extras.attachments?.length
+        ? { attachments: extras.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) }
+        : {}),
+    }),
   });
 
   if (!res.ok) {
@@ -150,7 +171,7 @@ async function sendViaResend(to: string, subject: string, text: string, html?: s
   return true;
 }
 
-async function sendViaSmtp(to: string, subject: string, text: string, html?: string): Promise<boolean> {
+async function sendViaSmtp(to: string, subject: string, text: string, html?: string, extras: SendExtras = {}): Promise<boolean> {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
@@ -169,6 +190,10 @@ async function sendViaSmtp(to: string, subject: string, text: string, html?: str
     subject,
     text,
     ...(html ? { html } : {}),
+    ...(extras.replyTo ? { replyTo: extras.replyTo } : {}),
+    ...(extras.attachments?.length
+      ? { attachments: extras.attachments.map((a) => ({ filename: a.filename, content: a.content, contentType: a.contentType })) }
+      : {}),
   });
   return true;
 }
@@ -293,4 +318,88 @@ export async function sendAppointmentNotification(
     console.error("[email] Failed to send appointment notification:", err);
     return { sent: false, channel: "none" };
   }
+}
+
+// ── Job applications (/career form) ─────────────────────────────────────────
+// Sent to the HR inbox that CATS already reads (n8n IMAP → CATS ingest-email →
+// Gemini extracts the applicant), so a web application enters CATS through the
+// same path as jobbkk/jobthai notifications. Keep the subject shape: CATS picks
+// the brand from the subject and the job by matching the position title.
+
+export interface JobApplicationEmailPayload {
+  position: string;
+  brand: string; // CATS brand name, e.g. "Mazda"; "" for HQ / any branch
+  branchLabel: string;
+  jobUrl: string;
+  name: string;
+  nickname: string;
+  phone: string;
+  email: string;
+  lineId: string;
+  age: string;
+  educationLevel: string;
+  experienceYears: string;
+  currentPosition: string;
+  expectedSalary: string;
+  availableFrom: string;
+  coverNote: string;
+  sourceDetail: string;
+  consentAt: string;
+  resume?: EmailAttachment;
+}
+
+export function jobApplicationRecipient(): string {
+  return (process.env.CAREER_APPLICATION_EMAIL || "hr@ch-erawan.com").trim();
+}
+
+export function buildJobApplicationEmail(d: JobApplicationEmailPayload): { subject: string; text: string; html: string } {
+  // "Mazda" + "Mazda นครปฐม" → "Mazda นครปฐม" (brand name stays first in the subject for CATS's brand match)
+  const where = d.branchLabel.startsWith(d.brand) ? d.branchLabel : [d.brand, d.branchLabel].filter(Boolean).join(" ");
+  const subject = `สมัครงาน: ${d.position}${where ? ` - ${where}` : ""} - ${d.name} (เว็บไซต์ ch-erawan.com)`;
+  // Every field always renders ("" when empty) so the format CATS/Gemini reads never shifts.
+  const rows: [string, string][] = [
+    ["ตำแหน่งที่สมัคร", d.position],
+    ["แบรนด์", d.brand],
+    ["สาขา", d.branchLabel],
+    ["ชื่อ-นามสกุล", d.name],
+    ["ชื่อเล่น", d.nickname],
+    ["เบอร์โทร", d.phone],
+    ["อีเมล", d.email],
+    ["LINE ID", d.lineId],
+    ["อายุ", d.age],
+    ["วุฒิการศึกษา", d.educationLevel],
+    ["ประสบการณ์ทำงาน (ปี)", d.experienceYears],
+    ["ตำแหน่ง/งานล่าสุด", d.currentPosition],
+    ["เงินเดือนที่ต้องการ", d.expectedSalary],
+    ["เริ่มงานได้", d.availableFrom],
+    ["แนะนำตัว", d.coverNote],
+    ["Resume แนบ", d.resume ? d.resume.filename : ""],
+    ["ช่องทาง", d.sourceDetail ? `เว็บไซต์ ch-erawan.com (มาจาก ${d.sourceDetail})` : "เว็บไซต์ ch-erawan.com"],
+    ["ประกาศงาน", d.jobUrl],
+    ["ยินยอม PDPA เมื่อ", d.consentAt],
+  ];
+  const text = ["มีผู้สมัครงานใหม่จากเว็บไซต์ ช.เอราวัณ กรุ๊ป", "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n");
+  const html = [
+    `<p>มีผู้สมัครงานใหม่จากเว็บไซต์ ช.เอราวัณ กรุ๊ป</p>`,
+    `<table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">`,
+    ...rows.map(
+      ([k, v]) =>
+        `<tr><td style="border:1px solid #ddd;background:#f6f6f6;white-space:nowrap"><b>${escapeHtml(k)}</b></td><td style="border:1px solid #ddd">${escapeHtml(v).replace(/\n/g, "<br/>")}</td></tr>`
+    ),
+    `</table>`,
+  ].join("\n");
+  return { subject, text, html };
+}
+
+/** Throws when no provider delivered it — the form must not report success for a lost application. */
+export async function sendJobApplicationEmail(d: JobApplicationEmailPayload): Promise<"resend" | "smtp"> {
+  const to = jobApplicationRecipient();
+  const { subject, text, html } = buildJobApplicationEmail(d);
+  const extras: SendExtras = {
+    attachments: d.resume ? [d.resume] : undefined,
+    replyTo: d.email || undefined,
+  };
+  if (await sendViaResend(to, subject, text, html, extras)) return "resend";
+  if (await sendViaSmtp(to, subject, text, html, extras)) return "smtp";
+  throw new Error("No email provider delivered the job application");
 }

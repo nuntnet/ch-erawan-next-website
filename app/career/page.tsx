@@ -1,115 +1,132 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { CheckCircle, Phone, Mail, MessageCircle, ChevronRight, FileText } from "lucide-react";
 import { getYearsLabel, getYearsOfExperience } from "@/lib/company";
 import { listOpenJobPostings } from "@/lib/jobs";
-import Image from "next/image";
-import { CheckCircle, Phone, Mail, Clock, TrendingUp, Shield, Gift, MessageCircle } from "lucide-react";
-import { JobsSection, type JobCard } from "./JobsSection";
+import { JsonLd, faqPageJsonLd, itemListJsonLd, DEALER_BRANDS } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/site";
+import { APPLY_STEPS, BRANCH_COUNT, BRAND_COUNT, CAREER_BENEFITS, HR_CONTACT, careerFaqs } from "@/lib/career-content";
+import { JobBoard } from "./JobBoard";
 
-export const revalidate = 0; // always reflect the latest push from CATS
+// Rebuilt on every CATS push (revalidatePath in /api/cats/jobs); the timer is a safety net.
+export const revalidate = 300;
 
-// ───────────────────────────────────────────
-// Data
-// ───────────────────────────────────────────
-
-const benefits = [
-  {
-    icon: Shield,
-    title: "สวัสดิการพื้นฐาน",
-    items: ["ประกันสังคม", "เบี้ยขยันรายเดือน", "โบนัสประจำปี", "ค่าล่วงเวลา"],
-  },
-  {
-    icon: TrendingUp,
-    title: "การพัฒนาอาชีพ",
-    items: ["อบรมจากผู้ผลิตรถยนต์โดยตรง", "เส้นทางความก้าวหน้าชัดเจน", "Mentoring จากผู้บริหาร"],
-  },
-  {
-    icon: Clock,
-    title: "วันหยุดและวันลา",
-    items: ["ลาพักร้อน 6 วัน/ปี", "ลาป่วย 30 วัน/ปี", "ลากิจ 3 วัน/ปี", "วันหยุดนักขัตฤกษ์"],
-  },
-  {
-    icon: Gift,
-    title: "สิทธิพิเศษพนักงาน",
-    items: ["ส่วนลดซื้อรถและซ่อมรถ", "ส่วนลดประกัน พ.ร.บ.", "กิจกรรม Team Building ประจำปี", "ของขวัญวันเกิดพนักงาน"],
-  },
-];
-
-// ───────────────────────────────────────────
-// Component
-// ───────────────────────────────────────────
+export async function generateMetadata(): Promise<Metadata> {
+  const count = (await listOpenJobPostings()).length;
+  return pageMetadata({
+    title: `สมัครงาน ช.เอราวัณ กรุ๊ป — เปิดรับ ${count} ตำแหน่ง`,
+    description: `สมัครงานออนไลน์กับ ช.เอราวัณ กรุ๊ป ดีลเลอร์รถยนต์ ${BRAND_COUNT} แบรนด์ ${BRANCH_COUNT} สาขา นครปฐมและกรุงเทพฯ เปิดรับ ${count} ตำแหน่ง ฝ่ายขาย ช่าง บริการ บัญชี สวัสดิการครบ`,
+    path: "/career",
+  });
+}
 
 export default async function Career() {
-  const openJobs = await listOpenJobPostings();
-  const jobListings: JobCard[] = openJobs.map((j) => ({
-    title: j.title,
-    code: j.code,
-    urgent: j.urgent,
-    category: j.category,
-    branches: j.branches,
-    salary: j.salary ?? "ตามประสบการณ์",
-    type: j.employmentType ?? "งานประจำ",
-    requirements: j.requirements,
-  }));
+  const jobs = await listOpenJobPostings();
+  const faqs = careerFaqs(jobs.length);
+  const urgent = jobs.filter((j) => j.urgent).length;
 
   return (
     <div className="min-h-screen bg-white pt-[68px]">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "หน้าแรก", path: "/" },
+            { name: "ร่วมงานกับเรา", path: "/career" },
+          ]),
+          itemListJsonLd(
+            "ตำแหน่งงานที่เปิดรับ ช.เอราวัณ กรุ๊ป",
+            jobs.map((j) => ({ name: j.title, path: `/career/${j.id}` })),
+            "/career"
+          ),
+          faqPageJsonLd(faqs),
+        ]}
+      />
 
-      {/* ── Hero ── */}
-      <div className="relative bg-[#0F172A] overflow-hidden min-h-[340px] flex items-center">
-        <Image src="https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/ch-erawan/pages/career-hero-bg2" alt="" fill className="object-cover opacity-20" />
+      {/* ── Hero: says what the page is and gets people to the list fast ── */}
+      <section className="relative overflow-hidden bg-[#0F172A]">
+        <Image
+          src="https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/ch-erawan/pages/career-hero-bg2"
+          alt=""
+          fill
+          priority
+          className="object-cover opacity-20"
+        />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A] via-[#0F172A]/90 to-[#0F172A]/60" />
-        <div className="container relative z-10 py-16">
-          <p className="text-[#C8102E] text-sm font-medium tracking-widest uppercase mb-3">Join Our Team</p>
-          <h1 className="text-3xl lg:text-5xl font-bold text-white mb-4">มาเป็นส่วนหนึ่งของทีมเรา</h1>
-          <p className="text-white/60 max-w-xl leading-relaxed mb-6">
-            ร่วมงานกับ ช.เอราวัณ กรุ๊ป ผู้จำหน่ายรถยนต์อย่างเป็นทางการ 9 แบรนด์ชั้นนำ
-            {`ใน 10 สาขา นครปฐมและกรุงเทพฯ ด้วยประสบการณ์กว่า ${getYearsOfExperience()} ปี`}
+        <div className="container relative z-10 py-12 lg:py-16">
+          <nav aria-label="breadcrumb" className="mb-4 text-sm text-white/50">
+            <Link href="/" className="hover:text-white">หน้าแรก</Link> <span aria-hidden>/</span> <span className="text-white/80">ร่วมงานกับเรา</span>
+          </nav>
+          <h1 className="max-w-3xl text-3xl font-bold leading-tight text-white lg:text-5xl">
+            สมัครงาน ช.เอราวัณ กรุ๊ป
+            <span className="mt-2 block text-xl font-semibold text-white/80 lg:text-2xl">
+              เปิดรับ {jobs.length} ตำแหน่ง ใน {BRANCH_COUNT} สาขา นครปฐมและกรุงเทพฯ
+            </span>
+          </h1>
+          <p className="mt-4 max-w-2xl leading-relaxed text-white/60">
+            ดีลเลอร์รถยนต์อย่างเป็นทางการ {BRAND_COUNT} แบรนด์ ({DEALER_BRANDS.join(", ")}) ประสบการณ์กว่า {getYearsOfExperience()} ปี
+            สมัครงานออนไลน์ได้ทันที ไม่ต้องมี Resume ก็สมัครได้
           </p>
-          <div className="flex flex-wrap gap-4 text-sm text-white/50">
-            {["Mazda", "Ford", "Mitsubishi", "GWM", "Deepal", "Kia", "Lepas", "Geely", "GAC"].map((b) => (
-              <span key={b} className="bg-white/10 px-3 py-1 rounded-full">{b}</span>
-            ))}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#jobs" className="inline-flex items-center gap-2 rounded-xl bg-[#C8102E] px-6 py-3 font-semibold text-white transition hover:bg-[#a00d25]">
+              ดูตำแหน่งงานทั้งหมด <ChevronRight className="h-4 w-4" aria-hidden />
+            </a>
+            <Link href="/career/apply" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-6 py-3 font-semibold text-white transition hover:bg-white/10">
+              <FileText className="h-4 w-4" aria-hidden /> ฝากประวัติ
+            </Link>
           </div>
+          <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-6 text-white sm:grid-cols-4">
+            {[
+              { num: String(jobs.length), label: "ตำแหน่งที่เปิดรับ" },
+              urgent > 0 ? { num: String(urgent), label: "ตำแหน่งรับด่วน" } : { num: String(BRAND_COUNT), label: "แบรนด์รถยนต์" },
+              { num: String(BRANCH_COUNT), label: "สาขา" },
+              { num: getYearsLabel(), label: "ปีประสบการณ์" },
+            ].map((s) => (
+              <div key={s.label}>
+                <dt className="text-sm text-white/50">{s.label}</dt>
+                <dd className="text-2xl font-bold text-white lg:text-3xl">{s.num}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
+      </section>
 
-      {/* ── Stats ── */}
-      <div className="bg-[#0F172A] py-8">
-        <div className="container grid grid-cols-2 lg:grid-cols-4 gap-6 text-center text-white">
-          {[
-            { num: getYearsLabel(), label: "ปีประสบการณ์" },
-            { num: "10", label: "สาขานครปฐม & กรุงเทพฯ" },
-            { num: "9", label: "แบรนด์รถยนต์" },
-            { num: `${jobListings.length}+`, label: "ตำแหน่งที่เปิดรับ" },
-          ].map((s) => (
-            <div key={s.label}>
-              <div className="text-2xl lg:text-3xl font-bold text-[#C8102E]">{s.num}</div>
-              <div className="text-sm text-white/60 mt-1">{s.label}</div>
-            </div>
+      {/* ── Jobs (first thing after the hero) ── */}
+      <section id="jobs" className="scroll-mt-24 bg-[#F8FAFC] py-12 lg:py-16" aria-labelledby="jobs-heading">
+        <div className="container max-w-5xl">
+          <h2 id="jobs-heading" className="mb-6 text-2xl font-bold text-[#0F172A] lg:text-3xl">ตำแหน่งที่เปิดรับสมัคร</h2>
+          <JobBoard jobs={jobs} />
+        </div>
+      </section>
+
+      {/* ── How to apply ── */}
+      <section className="container max-w-5xl py-14" aria-labelledby="steps-heading">
+        <h2 id="steps-heading" className="mb-8 text-2xl font-bold text-[#0F172A]">ขั้นตอนการสมัครงาน</h2>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {APPLY_STEPS.map((s, i) => (
+            <li key={s.title} className="rounded-2xl border border-gray-200 p-5">
+              <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#C8102E] text-sm font-bold text-white">{i + 1}</span>
+              <h3 className="font-semibold text-[#0F172A]">{s.title}</h3>
+              <p className="mt-1 text-sm text-gray-500">{s.text}</p>
+            </li>
           ))}
-        </div>
-      </div>
+        </ol>
+      </section>
 
-      {/* ── สวัสดิการ ── */}
-      <div className="container py-16">
-        <div className="lg:grid lg:grid-cols-2 gap-14 items-center">
+      {/* ── Benefits ── */}
+      <section className="bg-[#F8FAFC] py-14" aria-labelledby="benefits-heading">
+        <div className="container max-w-5xl gap-12 lg:grid lg:grid-cols-2 lg:items-center">
           <div>
-            <p className="text-sm font-medium text-[#C8102E] uppercase tracking-wider mb-2">ทำไมต้องเรา</p>
-            <h2 className="text-2xl lg:text-3xl font-bold text-[#0F172A] mb-4">สวัสดิการและสิทธิประโยชน์</h2>
-            <p className="text-gray-500 text-sm leading-relaxed mb-8">
-              เราใส่ใจคุณภาพชีวิตของพนักงาน จัดสวัสดิการครอบคลุมทุกด้าน
-              เพื่อให้ทุกคนเติบโตและมีความสุขในการทำงาน
-            </p>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {benefits.map(({ icon: Icon, title, items }) => (
-                <div key={title} className="bg-[#F8FAFC] rounded-xl p-5 border border-gray-100">
-                  <div className="w-9 h-9 rounded-lg bg-[#0F172A]/10 flex items-center justify-center mb-3">
-                    <Icon className="w-4 h-4 text-[#0F172A]" />
-                  </div>
-                  <h3 className="font-semibold text-[#0F172A] text-sm mb-2">{title}</h3>
+            <h2 id="benefits-heading" className="text-2xl font-bold text-[#0F172A]">สวัสดิการและสิทธิประโยชน์</h2>
+            <p className="mb-6 mt-2 text-sm text-gray-500">เราใส่ใจคุณภาพชีวิตของพนักงาน เพื่อให้ทุกคนเติบโตและมีความสุขในการทำงาน</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {CAREER_BENEFITS.map(({ title, items }) => (
+                <div key={title} className="rounded-xl border border-gray-100 bg-white p-5">
+                  <h3 className="mb-2 text-sm font-semibold text-[#0F172A]">{title}</h3>
                   <ul className="space-y-1">
                     {items.map((item) => (
-                      <li key={item} className="flex items-center gap-2 text-xs text-gray-500">
-                        <CheckCircle className="w-3 h-3 text-green-500 shrink-0" />
+                      <li key={item} className="flex items-center gap-2 text-sm text-gray-600">
+                        <CheckCircle className="h-3.5 w-3.5 shrink-0 text-green-500" aria-hidden />
                         {item}
                       </li>
                     ))}
@@ -118,70 +135,64 @@ export default async function Career() {
               ))}
             </div>
           </div>
-          <div className="mt-10 lg:mt-0 rounded-2xl overflow-hidden shadow-lg">
+          <div className="mt-10 overflow-hidden rounded-2xl shadow-lg lg:mt-0">
             <Image
               src="https://res.cloudinary.com/n5llrdnq/image/upload/f_auto,q_auto:best/ch-erawan/pages/career-team-photo"
               alt="ทีมงาน ช.เอราวัณ กรุ๊ป"
               width={900}
               height={600}
-              className="w-full h-[420px] object-cover"
+              className="h-[380px] w-full object-cover"
             />
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── ติดต่อสมัครงาน ── */}
-      <div className="bg-[#F8FAFC] py-12">
-        <div className="container">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-[#0F172A] mb-2">สนใจร่วมงานกับเรา</h2>
-            <p className="text-gray-500 text-sm">ติดต่อฝ่ายบุคคลโดยตรง หรือส่ง Resume มาได้เลย</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-5 max-w-3xl mx-auto">
-            <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-              <div className="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center mb-4">
-                <Phone className="w-5 h-5 text-[#C8102E]" />
-              </div>
-              <h3 className="font-semibold text-[#0F172A] mb-1">โทรฝ่ายบุคคล</h3>
-              <p className="text-gray-400 text-xs mb-3">จันทร์–เสาร์ 08:30–17:00 น.</p>
-              <a href="tel:099-212-1177" className="text-[#0F172A] font-medium text-sm hover:underline">099-212-1177</a>
-              <p className="text-gray-500 text-xs mt-1">034-305-500 ต่อ 7 หรือ 127</p>
-            </div>
-            <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-              <div className="w-10 h-10 bg-[#06C755]/10 rounded-lg flex items-center justify-center mb-4">
-                <MessageCircle className="w-5 h-5 text-[#06C755]" />
-              </div>
-              <h3 className="font-semibold text-[#0F172A] mb-1">LINE แผนก HR</h3>
-              <p className="text-gray-400 text-xs mb-3">แชทสอบถามหรือส่ง Resume ได้เลย</p>
-              <a href="https://line.me/R/ti/p/@ads1599i" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#06C755] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#05a847] transition-colors">
-                <MessageCircle className="w-4 h-4" />
-                @ads1599i
-              </a>
-            </div>
-            <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
-              <div className="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center mb-4">
-                <Mail className="w-5 h-5 text-[#C8102E]" />
-              </div>
-              <h3 className="font-semibold text-[#0F172A] mb-1">ส่ง Resume</h3>
-              <p className="text-gray-400 text-xs mb-3">ส่งเอกสารสมัครงานได้เลย</p>
-              <a href="mailto:cherawan.hr@gmail.com" className="text-[#0F172A] font-medium text-sm hover:underline">cherawan.hr@gmail.com</a>
-            </div>
+      {/* ── FAQ (also FAQPage JSON-LD — answers AI assistants can quote) ── */}
+      <section className="container max-w-3xl py-14" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="mb-6 text-2xl font-bold text-[#0F172A]">คำถามที่พบบ่อยเรื่องการสมัครงาน</h2>
+        <div className="divide-y divide-gray-200 rounded-2xl border border-gray-200">
+          {faqs.map((f) => (
+            <details key={f.question} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[#0F172A]">
+                <h3>{f.question}</h3>
+                <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-90" aria-hidden />
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ── HR contact ── */}
+      <section className="bg-[#0F172A] py-12" aria-labelledby="hr-heading">
+        <div className="container max-w-5xl">
+          <h2 id="hr-heading" className="text-2xl font-bold text-white">ติดต่อฝ่ายบุคคล</h2>
+          <p className="mt-1 text-sm text-white/60">{HR_CONTACT.hours}</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <a href={`tel:${HR_CONTACT.phone.replace(/-/g, "")}`} className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-white transition hover:bg-white/10">
+              <Phone className="h-5 w-5 text-[#C8102E]" aria-hidden />
+              <span>
+                <span className="block font-semibold">{HR_CONTACT.phone}</span>
+                <span className="text-xs text-white/50">{HR_CONTACT.phoneAlt}</span>
+              </span>
+            </a>
+            <a href={HR_CONTACT.lineUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-white transition hover:bg-white/10">
+              <MessageCircle className="h-5 w-5 text-[#06C755]" aria-hidden />
+              <span>
+                <span className="block font-semibold">LINE {HR_CONTACT.lineId}</span>
+                <span className="text-xs text-white/50">แชทสอบถามเรื่องงาน</span>
+              </span>
+            </a>
+            <a href={`mailto:${HR_CONTACT.email}`} className="flex items-center gap-3 rounded-xl bg-white/5 p-4 text-white transition hover:bg-white/10">
+              <Mail className="h-5 w-5 text-[#C8102E]" aria-hidden />
+              <span>
+                <span className="block font-semibold">{HR_CONTACT.email}</span>
+                <span className="text-xs text-white/50">อีเมลฝ่ายบุคคล</span>
+              </span>
+            </a>
           </div>
         </div>
-      </div>
-
-      {/* ── ตำแหน่งงาน ── */}
-      <div className="container py-16">
-        <div className="text-center mb-10">
-          <p className="text-sm font-medium text-[#C8102E] uppercase tracking-wider mb-2">โอกาสสำหรับคุณ</p>
-          <h2 className="text-2xl lg:text-3xl font-bold text-[#0F172A] mb-3">ตำแหน่งที่กำลังเปิดรับ</h2>
-          <p className="text-gray-500 text-sm max-w-lg mx-auto">
-            {jobListings.length} ตำแหน่ง ใน 10 สาขา — พร้อมโอกาสเติบโตในสายงานยานยนต์และบริการ
-          </p>
-        </div>
-
-        <JobsSection jobs={jobListings} />
-      </div>
+      </section>
     </div>
   );
 }

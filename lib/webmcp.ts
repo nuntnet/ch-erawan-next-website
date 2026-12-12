@@ -71,6 +71,35 @@ export function buildWebMcpTools(origin: string): WebMcpTool[] {
       },
     },
     {
+      name: "search_job_openings",
+      description:
+        "Search open jobs at ช.เอราวัณ กรุ๊ป (Ch.Erawan Group) car dealerships. Optional keyword (e.g. ที่ปรึกษาการขาย, ช่าง, sales) and branch/brand filter. Returns title, salary, branch and the job page URL where the user can apply online themselves.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          keyword: { type: "string", description: "Job title or skill keyword (optional)" },
+          location: { type: "string", description: "Branch or brand, e.g. Mazda, GAC, ศาลายา (optional)" },
+        },
+      },
+      execute: async (input) => {
+        try {
+          const res = await fetch("/api/jobs");
+          if (!res.ok) throw new Error(String(res.status));
+          const data = (await res.json()) as { jobs: { title: string; department: string; requirements: string[]; locations: { branch: string; brand: string | null }[] }[] };
+          const kw = str(input.keyword).toLowerCase();
+          const loc = str(input.location).toLowerCase();
+          const jobs = data.jobs.filter(
+            (j) =>
+              (!kw || [j.title, j.department, ...j.requirements].join(" ").toLowerCase().includes(kw)) &&
+              (!loc || j.locations.some((l) => `${l.branch} ${l.brand ?? ""}`.toLowerCase().includes(loc)))
+          );
+          return text({ count: jobs.length, jobs: jobs.slice(0, 30), careersPage: `${origin}/career` });
+        } catch {
+          return text({ error: "Could not load job openings. Open the careers page instead.", url: `${origin}/career` });
+        }
+      },
+    },
+    {
       name: "get_test_drive_booking_link",
       description:
         "Get a link to the test-drive booking form, pre-filled with brand and car model. Returns a URL only — the user must open it and submit the form themselves.",

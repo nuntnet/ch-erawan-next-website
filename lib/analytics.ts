@@ -10,7 +10,7 @@ function getDb() {
   return drizzle(client, { schema: { analyticsEvents } });
 }
 
-export type AnalyticsEventType = "car_view" | "booking" | "contact" | "search";
+export type AnalyticsEventType = "car_view" | "booking" | "contact" | "search" | "job_application";
 
 export async function trackEvent(
   event: AnalyticsEventType,

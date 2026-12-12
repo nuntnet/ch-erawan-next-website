@@ -8,10 +8,14 @@ const payload: JobApplicationEmailPayload = {
   consentAt: "12/12/2569", resume: { filename: "resume.pdf", content: Buffer.from("%PDF"), contentType: "application/pdf" },
 };
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 describe("sendJobApplicationEmail", () => {
-  it("sends to the HR inbox via Resend with the PDF attached and reply-to the applicant", async () => {
+  it("falls back to Resend (PDF attached, reply-to applicant) when SMTP isn't configured", async () => {
+    vi.stubEnv("SMTP_HOST", "");
     vi.stubEnv("RESEND_API_KEY", "re_test");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     await expect(sendJobApplicationEmail(payload)).resolves.toBe("resend");
@@ -20,6 +24,23 @@ describe("sendJobApplicationEmail", () => {
     expect(body.reply_to).toBe("a@b.co");
     expect(body.subject).toContain("Mazda นครปฐม");
     expect(body.attachments).toEqual([{ filename: "resume.pdf", content: Buffer.from("%PDF").toString("base64") }]);
+  });
+
+  it("prefers SMTP (Zimbra) over Resend when both are configured", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    vi.stubEnv("SMTP_HOST", "mail.example.com");
+    vi.stubEnv("SMTP_USER", "noreply@example.com");
+    vi.stubEnv("SMTP_PASS", "x");
+    const sendMail = vi.fn(async () => ({}));
+    const nodemailer = (await import("nodemailer")).default;
+    vi.spyOn(nodemailer, "createTransport").mockReturnValue({ sendMail } as never);
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    await expect(sendJobApplicationEmail(payload)).resolves.toBe("smtp");
+    expect(fetchMock).not.toHaveBeenCalled();
+    const mail = (sendMail.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+    expect(mail.from).toBe("noreply@example.com");
+    expect(mail.replyTo).toBe("a@b.co");
+    expect((mail.attachments as { filename: string }[])[0].filename).toBe("resume.pdf");
   });
 
   it("recipient is configurable", () => {

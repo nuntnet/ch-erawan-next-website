@@ -24,6 +24,8 @@ const label = "mb-1.5 block text-sm font-medium text-[#0F172A]";
 const FIELD_MSG: Record<string, string> = {
   name: "กรุณากรอกชื่อ-นามสกุล",
   phone: "กรุณากรอกเบอร์มือถือ 10 หลัก เช่น 0812345678",
+  age: "อายุต้องอยู่ระหว่าง 15–80 ปี",
+  experienceYears: "กรอกเป็นจำนวนปี 0–60",
   email: "รูปแบบอีเมลไม่ถูกต้อง",
   position: "กรุณาระบุตำแหน่งที่สนใจ",
   consent: "กรุณายอมรับนโยบายความเป็นส่วนตัวก่อนส่งใบสมัคร",
@@ -187,7 +189,8 @@ export function ApplicationForm({ jobId, jobTitle, branchOptions, defaultBranch,
           </div>
           <div>
             <label htmlFor="age" className={label}>อายุ</label>
-            <input id="age" name="age" type="number" inputMode="numeric" min={15} max={80} className={field} />
+            <input id="age" name="age" type="number" inputMode="numeric" min={15} max={80} className={field} {...err("age")} />
+            {msg("age")}
           </div>
         </div>
       </div>
@@ -205,7 +208,8 @@ export function ApplicationForm({ jobId, jobTitle, branchOptions, defaultBranch,
         </div>
         <div>
           <label htmlFor="experienceYears" className={label}>ประสบการณ์ทำงาน (ปี)</label>
-          <input id="experienceYears" name="experienceYears" type="number" inputMode="numeric" min={0} max={60} placeholder="0 = จบใหม่" className={field} />
+          <input id="experienceYears" name="experienceYears" type="number" inputMode="numeric" min={0} max={60} placeholder="0 = จบใหม่" className={field} {...err("experienceYears")} />
+          {msg("experienceYears")}
         </div>
         <div>
           <label htmlFor="currentPosition" className={label}>ตำแหน่ง/งานล่าสุด</label>

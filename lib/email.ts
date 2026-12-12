@@ -399,7 +399,13 @@ export async function sendJobApplicationEmail(d: JobApplicationEmailPayload): Pr
     attachments: d.resume ? [d.resume] : undefined,
     replyTo: d.email || undefined,
   };
+  // SMTP (the company's Zimbra) first: the résumé stays on our own mail server,
+  // and the sender is the address CATS whitelists. Resend is only a fallback.
+  try {
+    if (await sendViaSmtp(to, subject, text, html, extras)) return "smtp";
+  } catch (err) {
+    console.error("[email] SMTP failed for job application, falling back to Resend:", err);
+  }
   if (await sendViaResend(to, subject, text, html, extras)) return "resend";
-  if (await sendViaSmtp(to, subject, text, html, extras)) return "smtp";
   throw new Error("No email provider delivered the job application");
 }

@@ -23,9 +23,10 @@ const opt = (max: number) =>
     .optional()
     .transform((v) => v ?? "");
 
-// "" from an untouched number input must stay empty, not coerce to 0.
+// "" from an untouched number input must stay empty, not coerce to 0. An
+// out-of-range value is a field error (the form has noValidate), never silently dropped.
 const optInt = (min: number, max: number) =>
-  z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int().min(min).max(max).optional()).catch(undefined);
+  z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int().min(min).max(max).optional());
 
 const schema = z.object({
   jobId: opt(100),

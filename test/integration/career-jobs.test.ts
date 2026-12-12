@@ -143,6 +143,17 @@ describe("application form → HR inbox email (the path CATS already ingests)", 
     expect(lastPayload()).toMatchObject({ position: "ช่างยนต์", brand: "", branchLabel: "สำนักงานใหญ่", age: "", experienceYears: "" });
   });
 
+  it("passes a valid age and experience through to the email", async () => {
+    await applyPOST(applyRequest({ ...baseApplicant, position: "x", age: "25", experienceYears: "0" }));
+    expect(lastPayload()).toMatchObject({ age: "25", experienceYears: "0" });
+  });
+
+  it("flags an out-of-range age instead of silently dropping it", async () => {
+    const res = await applyPOST(applyRequest({ ...baseApplicant, position: "x", age: "2" }));
+    expect(res.status).toBe(400);
+    expect(((await jsonBody(res)) as { fields: string[] }).fields).toEqual(["age"]);
+  });
+
   it("rejects a non-PDF résumé", async () => {
     const doc = new File(["x"], "cv.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
     const res = await applyPOST(applyRequest({ ...baseApplicant, position: "x" }, doc));

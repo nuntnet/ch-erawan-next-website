@@ -44,7 +44,7 @@ paths:
                   title: ที่ปรึกษาการขาย (Sales Consultant)
                   code: SC
                   category: sales
-                  branches: [mazda-nakhonpathom, ford-omnoi]
+                  branches: [mazda-nakhonpathom, ford-omyai]
                   salary: ตามประสบการณ์ + commission
                   employmentType: งานประจำ
                   requirements: ["วุฒิ ปวส. ขึ้นไป", "มีใจรักงานบริการ"]
@@ -151,7 +151,7 @@ components:
       type: string
       description: >
         A branch id from the website's lib/branchData.ts (e.g. mazda-nakhonpathom,
-        mazda-salaya, deepal-salaya, ford-omnoi, mitsubishi-nakhonpathom,
+        mazda-salaya, deepal-salaya, ford-omyai, mitsubishi-nakhonpathom,
         gwm-nakhonpathom, kia-nakhonpathom, lepas-nakhonpathom, geely-ratchada,
         gac-nakhonpathom), or "hq". Underscores are accepted in place of hyphens,
         and the v1 codes (mazda_npt, mazda_salaya, deepal_salaya, ford_omnoi,

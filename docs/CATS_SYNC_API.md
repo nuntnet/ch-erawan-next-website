@@ -148,7 +148,7 @@ branch **id**:
 | Mazda นครปฐม | `mazda-nakhonpathom` |
 | Mazda ศาลายา | `mazda-salaya` |
 | Deepal ศาลายา | `deepal-salaya` |
-| Ford อ้อมใหญ่ | `ford-omnoi` |
+| Ford อ้อมใหญ่ | `ford-omyai` (old `ford-omnoi` still accepted) |
 | Mitsubishi นครปฐม | `mitsubishi-nakhonpathom` |
 | GWM นครปฐม | `gwm-nakhonpathom` |
 | Kia นครปฐม | `kia-nakhonpathom` |

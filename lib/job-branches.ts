@@ -1,4 +1,4 @@
-import { branches, type Branch } from "@/lib/branchData";
+import { BRANCH_ID_ALIASES, branches, type Branch } from "@/lib/branchData";
 
 /**
  * Branch keys for job postings come from ONE place: `lib/branchData.ts`.
@@ -18,7 +18,7 @@ const LEGACY_BRANCH_CODES: Record<string, string> = {
   mazda_npt: "mazda-nakhonpathom",
   mazda_salaya: "mazda-salaya",
   deepal_salaya: "deepal-salaya",
-  ford_omnoi: "ford-omnoi",
+  ford_omnoi: "ford-omyai",
   mitsubishi_npt: "mitsubishi-nakhonpathom",
   gwm_npt: "gwm-nakhonpathom",
   kia_sampran: "kia-nakhonpathom",
@@ -30,7 +30,8 @@ export function resolveJobBranch(code: string): string | null {
   if (!c) return null;
   if (c === HQ_BRANCH_KEY) return HQ_BRANCH_KEY;
   if (LEGACY_BRANCH_CODES[c]) return LEGACY_BRANCH_CODES[c];
-  const asId = c.replace(/_/g, "-");
+  const dashed = c.replace(/_/g, "-");
+  const asId = BRANCH_ID_ALIASES[dashed] ?? dashed;
   return branches.some((b) => b.id === asId) ? asId : null;
 }
 

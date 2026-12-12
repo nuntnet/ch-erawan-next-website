@@ -60,6 +60,11 @@ function unauthorized() {
 
 function revalidateCareer() {
   revalidatePath("/career", "layout"); // list + every /career/[id] detail page
+  // Everything else that lists jobs, so AI crawlers / search see a change right away
+  // instead of after their hourly / 5-minute timers.
+  revalidatePath("/llms.txt");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/api/jobs");
 }
 
 /** Create/update one or many job postings. Body: { jobs: [...] } or a single job object. */

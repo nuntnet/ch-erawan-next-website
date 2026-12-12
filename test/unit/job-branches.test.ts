@@ -30,4 +30,10 @@ describe("job branch keys come from branchData", () => {
     expect(jobBranchInfo("geely-ratchada").locality).toBe("กรุงเทพมหานคร");
     expect(jobBranchInfo("hq").label).toBe("สำนักงานใหญ่");
   });
+  it("uses ford-omyai for the Ford Om Yai branch and still maps the old misspelling", () => {
+    expect(resolveJobBranch("ford-omyai")).toBe("ford-omyai");
+    expect(resolveJobBranch("FORD_OMYAI")).toBe("ford-omyai");
+    expect(resolveJobBranch("ford-omnoi")).toBe("ford-omyai");
+    expect(resolveJobBranch("ford_omnoi")).toBe("ford-omyai");
+  });
 });

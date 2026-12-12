@@ -172,7 +172,7 @@ export const branches: Branch[] = [
     ],
   },
   {
-    id: "ford-omnoi",
+    id: "ford-omyai",
     brand: "Ford",
     name: "ฟอร์ด ช.เอราวัณ อ้อมใหญ่",
     companyName: "บริษัท ช.เอราวัณ ออโตเซลล์ จำกัด",
@@ -444,9 +444,23 @@ export const branches: Branch[] = [
   },
 ];
 
+/**
+ * Old branch ids that still appear in saved links, analytics and stored data.
+ * "ford-omnoi" was a misspelling: the Ford branch is in อ้อมใหญ่ (Om Yai).
+ */
+export const BRANCH_ID_ALIASES: Record<string, string> = {
+  "ford-omnoi": "ford-omyai",
+};
+
+/** Current id for a possibly-old one (unknown ids pass through unchanged). */
+export function canonicalBranchId(id: string): string {
+  return BRANCH_ID_ALIASES[id] ?? id;
+}
+
 // Helper functions
 export function getBranchById(id: string): Branch | undefined {
-  return branches.find((b) => b.id === id);
+  const key = canonicalBranchId(id);
+  return branches.find((b) => b.id === key);
 }
 
 export function getBranchesByBrand(brand: string): Branch[] {

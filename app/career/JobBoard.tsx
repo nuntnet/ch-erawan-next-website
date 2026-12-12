@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, MapPin, Banknote, Clock, ChevronRight, X, Briefcase } from "lucide-react";
 import type { JobPosting } from "@/lib/job-types";
 import { JOB_CATEGORIES, JOB_CATEGORY_LABELS } from "@/lib/job-types";
-import { jobBranchInfo } from "@/lib/job-branches";
+import { HQ_BRANCH_KEY, jobBranchInfo, jobBranchKeys } from "@/lib/job-branches";
+import { canonicalBranchId } from "@/lib/branchData";
 import { groupJobs, groupSalaryText, employmentTypeText } from "@/lib/career-content";
 
 function daysAgo(iso: string): string {
@@ -27,7 +28,7 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
     const sp = new URLSearchParams(window.location.search);
     setQ(sp.get("q") ?? "");
     setDept(sp.get("dept") ?? "all");
-    setBranch(sp.get("branch") ?? "all");
+    setBranch(sp.get("branch") ? canonicalBranchId(sp.get("branch")!) : "all");
     setMounted(true);
   }, []);
 
@@ -44,13 +45,16 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
     }
   }, [q, dept, branch, mounted]);
 
-  // Only offer branches / departments that actually have openings, with counts.
+  // Every branch from branchData is listed (0 when it has no openings yet), so a
+  // new showroom shows up here the day it is added; branches with jobs come first.
   const branchOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const j of jobs) for (const b of j.branches) counts.set(b, (counts.get(b) ?? 0) + 1);
-    return [...counts.entries()]
-      .map(([key, count]) => ({ key, count, label: jobBranchInfo(key).label }))
-      .sort((a, b) => b.count - a.count);
+    const keys = jobBranchKeys().filter((k) => k !== HQ_BRANCH_KEY || counts.has(k));
+    for (const k of counts.keys()) if (!keys.includes(k)) keys.push(k);
+    return keys
+      .map((key, i) => ({ key, i, count: counts.get(key) ?? 0, label: jobBranchInfo(key).label }))
+      .sort((a, b) => b.count - a.count || a.i - b.i);
   }, [jobs]);
 
   const deptCounts = useMemo(() => {
@@ -222,7 +226,13 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
       {filtered.length === 0 && (
         <div className="mt-6 rounded-2xl border border-dashed border-gray-300 py-14 text-center">
           <Briefcase className="mx-auto mb-3 h-10 w-10 text-gray-300" aria-hidden />
-          <p className="font-medium text-[#0F172A]">{jobs.length === 0 ? "ยังไม่มีตำแหน่งที่เปิดรับในขณะนี้" : "ไม่พบตำแหน่งที่ตรงกับเงื่อนไข"}</p>
+          <p className="font-medium text-[#0F172A]">
+            {jobs.length === 0
+              ? "ยังไม่มีตำแหน่งที่เปิดรับในขณะนี้"
+              : branch !== "all" && !jobs.some((j) => j.branches.includes(branch))
+                ? `${jobBranchInfo(branch).label} ยังไม่มีตำแหน่งที่เปิดรับในขณะนี้`
+                : "ไม่พบตำแหน่งที่ตรงกับเงื่อนไข"}
+          </p>
           <p className="mt-1 text-sm text-gray-500">ฝากประวัติไว้ได้ ฝ่ายบุคคลจะติดต่อกลับเมื่อมีตำแหน่งที่เหมาะสม</p>
           <Link href="/career/apply" className="mt-4 inline-flex items-center gap-1 rounded-xl bg-[#C8102E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a00d25]">
             ฝากประวัติ <ChevronRight className="h-4 w-4" aria-hidden />

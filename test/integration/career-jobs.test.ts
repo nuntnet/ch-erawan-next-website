@@ -127,7 +127,7 @@ describe("application form → HR inbox email (the path CATS already ingests)", 
   });
 
   it("uses the job's branch even if the form sends another", async () => {
-    await applyPOST(applyRequest({ ...baseApplicant, jobId: "job-gac", branch: "ford-omnoi" }));
+    await applyPOST(applyRequest({ ...baseApplicant, jobId: "job-gac", branch: "ford-omyai" }));
     expect(lastPayload().branchLabel).toBe("GAC นครปฐม");
   });
 

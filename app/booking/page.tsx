@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar, Wrench, Shield, CheckCircle, X, FileText, Image as ImageIcon, Phone, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { isValidEmail, EMAIL_ERROR } from "@/lib/form-validation";
-import { getBranchContact, branches as branchDirectory } from "@/lib/branchData";
+import { getBranchContact, branches as branchDirectory, canonicalBranchId } from "@/lib/branchData";
 import { BRANDS } from "@/lib/brandConfig";
 import BrandLogo from "@/components/BrandLogo";
 import { trackGenerateLead } from "@/lib/ga4-events";
@@ -119,7 +119,8 @@ function BookingForm() {
   const brandParam = searchParams.get("brand") ?? "";
   const presetBranch = (() => {
     if (branchParam) {
-      const hit = branchDirectory.find((b) => b.id === branchParam || b.name === branchParam);
+      const wanted = canonicalBranchId(branchParam);
+      const hit = branchDirectory.find((b) => b.id === wanted || b.name === branchParam);
       return hit && BOOKABLE_BRANCH_NAMES.includes(hit.name) && (!isRepairType(typeParam) || isRepairBookable(hit.name)) ? hit.name : "";
     }
     if (brandParam) {

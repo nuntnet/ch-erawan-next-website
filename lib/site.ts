@@ -35,6 +35,12 @@ export function fitTitle(title: string): Metadata["title"] {
   return title.length + TITLE_SUFFIX_LENGTH > TITLE_MAX ? { absolute: title } : title;
 }
 
+/**
+ * Site-wide share image (app/opengraph-image.tsx). A page that sets its own `openGraph`
+ * replaces the root one entirely, so list it again or the page shares with no picture.
+ */
+export const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630 };
+
 /** Shared metadata fields for static/list pages. */
 export function pageMetadata({
   title,
@@ -55,7 +61,7 @@ export function pageMetadata({
       title,
       description,
       url: canonicalUrl(path),
-      ...(openGraphImage ? { images: [openGraphImage] } : {}),
+      images: [openGraphImage ?? DEFAULT_OG_IMAGE],
     },
   };
 }

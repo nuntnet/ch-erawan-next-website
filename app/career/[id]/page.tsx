@@ -18,7 +18,7 @@ import {
 } from "@/lib/career-content";
 import { JsonLd } from "@/lib/seo";
 import { jobPostingJsonLd } from "@/lib/seo/job-posting";
-import { breadcrumbJsonLd, fitTitle, canonicalUrl } from "@/lib/site";
+import { breadcrumbJsonLd, fitTitle, canonicalUrl, DEFAULT_OG_IMAGE } from "@/lib/site";
 import { ApplicationForm } from "../ApplicationForm";
 
 export const revalidate = 300;
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: fitTitle(title),
     description,
     alternates: { canonical: canonicalUrl(`/career/${job.id}`) },
-    openGraph: { title, description, url: canonicalUrl(`/career/${job.id}`), type: "website" },
+    openGraph: { title, description, url: canonicalUrl(`/career/${job.id}`), type: "website", images: [DEFAULT_OG_IMAGE] },
     // A closed posting stays reachable (old links/shares) but leaves the index and Google for Jobs.
     ...(job.status !== "open" ? { robots: { index: false, follow: true } } : {}),
   };

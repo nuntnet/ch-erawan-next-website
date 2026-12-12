@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // /api/jobs is the public job feed that llms.txt points AI assistants to.
+        allow: ["/", "/api/jobs"],
         disallow: ["/admin/", "/api/", "/login"],
       },
     ],

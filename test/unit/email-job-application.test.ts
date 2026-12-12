@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { sendJobApplicationEmail, jobApplicationRecipient, type JobApplicationEmailPayload } from "@/lib/email";
+import { sendJobApplicationEmail, jobApplicationRecipient, smtpSender, type JobApplicationEmailPayload } from "@/lib/email";
 
 const payload: JobApplicationEmailPayload = {
   position: "ที่ปรึกษาการขาย", brand: "Mazda", branchLabel: "Mazda นครปฐม", jobUrl: "https://www.ch-erawan.com/career/x",
@@ -38,7 +38,7 @@ describe("sendJobApplicationEmail", () => {
     await expect(sendJobApplicationEmail(payload)).resolves.toBe("smtp");
     expect(fetchMock).not.toHaveBeenCalled();
     const mail = (sendMail.mock.calls[0] as unknown as [Record<string, unknown>])[0];
-    expect(mail.from).toBe("noreply@example.com");
+    expect(mail.from).toEqual({ name: "ช.เอราวัณ กรุ๊ป", address: "noreply@example.com" });
     expect(mail.replyTo).toBe("a@b.co");
     expect((mail.attachments as { filename: string }[])[0].filename).toBe("resume.pdf");
   });
@@ -52,5 +52,26 @@ describe("sendJobApplicationEmail", () => {
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("SMTP_HOST", "");
     await expect(sendJobApplicationEmail(payload)).rejects.toThrow();
+  });
+});
+
+describe("smtpSender", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const cases: [string, string, { name: string; address: string }][] = [
+    ["ช.เอราวัณ กรุ๊ป <noreply@ch-erawan.com>", "noreply", { name: "ช.เอราวัณ กรุ๊ป", address: "noreply@ch-erawan.com" }],
+    ['"ช.เอราวัณ กรุ๊ป <noreply@ch-erawan.com>"', "", { name: "ช.เอราวัณ กรุ๊ป", address: "noreply@ch-erawan.com" }],
+    ["noreply@ch-erawan.com", "", { name: "ช.เอราวัณ กรุ๊ป", address: "noreply@ch-erawan.com" }],
+    ["ฝ่ายบุคคล", "noreply@ch-erawan.com", { name: "ฝ่ายบุคคล", address: "noreply@ch-erawan.com" }],
+    ["", "noreply@ch-erawan.com", { name: "ช.เอราวัณ กรุ๊ป", address: "noreply@ch-erawan.com" }],
+  ];
+  it.each(cases)("SMTP_FROM=%j SMTP_USER=%j", (from, user, expected) => {
+    vi.stubEnv("SMTP_FROM", from);
+    vi.stubEnv("SMTP_USER", user);
+    expect(smtpSender()).toEqual(expected);
+  });
+  it("throws when neither has an email address (would become MAILER-DAEMON)", () => {
+    vi.stubEnv("SMTP_FROM", "ช.เอราวัณ กรุ๊ป");
+    vi.stubEnv("SMTP_USER", "noreply");
+    expect(() => smtpSender()).toThrow(/SMTP_FROM/);
   });
 });

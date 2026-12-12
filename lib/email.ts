@@ -171,6 +171,22 @@ async function sendViaResend(to: string, subject: string, text: string, html?: s
   return true;
 }
 
+/**
+ * Sender for SMTP. Nodemailer silently drops a From that isn't an email address
+ * ("noreply", or a display name alone), and the mail server then shows
+ * MAILER-DAEMON as the sender. So always build { name, address } with a real
+ * address: the one in SMTP_FROM, else SMTP_USER when it is an email.
+ */
+export function smtpSender(): { name: string; address: string } {
+  const raw = (process.env.SMTP_FROM ?? "").trim().replace(/^["']|["']$/g, "");
+  const user = (process.env.SMTP_USER ?? "").trim();
+  const emailIn = (v: string) => v.match(/[^\s<>"']+@[^\s<>"']+\.[^\s<>"']+/)?.[0];
+  const address = emailIn(raw) ?? emailIn(user);
+  if (!address) throw new Error("SMTP sender has no email address: set SMTP_FROM (or SMTP_USER) to e.g. noreply@ch-erawan.com");
+  const name = raw.replace(/<[^>]*>/, "").replace(address, "").replace(/["']/g, "").trim() || "ช.เอราวัณ กรุ๊ป";
+  return { name, address };
+}
+
 async function sendViaSmtp(to: string, subject: string, text: string, html?: string, extras: SendExtras = {}): Promise<boolean> {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
@@ -185,7 +201,7 @@ async function sendViaSmtp(to: string, subject: string, text: string, html?: str
   });
 
   await transporter.sendMail({
-    from: process.env.SMTP_FROM || user,
+    from: smtpSender(),
     to,
     subject,
     text,

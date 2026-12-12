@@ -130,7 +130,7 @@ describe("sendFormNotification", () => {
     const sendMailMock = vi.fn().mockResolvedValue(undefined);
     mocks.createTransport.mockReturnValue({ sendMail: sendMailMock });
     process.env.SMTP_HOST = "smtp.example.com";
-    process.env.SMTP_USER = "user";
+    process.env.SMTP_USER = "user@example.com";
     process.env.SMTP_PASS = "pass";
 
     const result = await sendFormNotification(formData);

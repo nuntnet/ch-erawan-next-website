@@ -50,6 +50,10 @@ export function ApplicationForm({ jobId, jobTitle, branchOptions, defaultBranch,
     }
   }, [jobId]);
 
+  // Text + inputMode instead of type="number": no spinner, and the mouse wheel can't change the value.
+  const digitsOnly = (e: React.FormEvent<HTMLInputElement>) => {
+    e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 2); // filter first, then cap (maxLength would cut "2a5" to "2a")
+  };
   const err = (name: string) => (invalid.has(name) ? { "aria-invalid": true as const, "aria-describedby": `${name}-err` } : {});
   const msg = (name: string) =>
     invalid.has(name) ? (
@@ -189,7 +193,7 @@ export function ApplicationForm({ jobId, jobTitle, branchOptions, defaultBranch,
           </div>
           <div>
             <label htmlFor="age" className={label}>อายุ</label>
-            <input id="age" name="age" type="number" inputMode="numeric" min={15} max={80} className={field} {...err("age")} />
+            <input id="age" name="age" type="text" inputMode="numeric" pattern="[0-9]*" onInput={digitsOnly} autoComplete="off" className={field} {...err("age")} />
             {msg("age")}
           </div>
         </div>
@@ -208,7 +212,7 @@ export function ApplicationForm({ jobId, jobTitle, branchOptions, defaultBranch,
         </div>
         <div>
           <label htmlFor="experienceYears" className={label}>ประสบการณ์ทำงาน (ปี)</label>
-          <input id="experienceYears" name="experienceYears" type="number" inputMode="numeric" min={0} max={60} placeholder="0 = จบใหม่" className={field} {...err("experienceYears")} />
+          <input id="experienceYears" name="experienceYears" type="text" inputMode="numeric" pattern="[0-9]*" onInput={digitsOnly} autoComplete="off" placeholder="0 = จบใหม่" className={field} {...err("experienceYears")} />
           {msg("experienceYears")}
         </div>
         <div>
